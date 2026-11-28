@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Onboarding · Creatively Grow</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.ico?v=5" sizes="48x48">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--cream:#f9f8eb;--ink:#14100c;--sage:#4e5a4e;--orange:#ef7938;--orange-hover:#d96a2d;--hair:rgba(20,16,12,.18)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:16px;line-height:1.6}
+  .wrap{max-width:720px;margin:0 auto;padding:0 24px}
+  header.wrap{border-bottom:2px solid var(--ink);padding:40px 24px 28px}
+  .eyebrow{font-family:'Oswald',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.22em;font-size:12px;color:var(--orange);display:block}
+  h1{font-family:'Oswald',sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(32px,6vw,50px);line-height:1.05;margin:14px 0 0}
+  h1 span{color:var(--orange)}
+  .lede{color:var(--sage);margin:16px 0 0;max-width:56ch}
+  .note{margin:18px 0 0;padding:12px 14px;background:#fff;border-left:4px solid var(--orange);font-size:15px}
+  fieldset{border:0;border-top:1px solid var(--hair);margin:0;padding:32px 0 6px}
+  legend{font-family:'Oswald',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:15px;padding:0}
+  .why{color:var(--sage);font-size:14px;margin:8px 0 20px}
+  label.f{display:block;margin:0 0 20px}
+  .lab{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+  .hint{display:block;font-weight:400;color:var(--sage);font-size:13px;margin-bottom:8px}
+  input[type=text],input[type=email],input[type=tel],input[type=url],textarea{width:100%;padding:11px 13px;border:1px solid var(--ink);border-radius:0;background:#fff;font-family:inherit;font-size:15px}
+  textarea{min-height:90px;resize:vertical}
+  input:focus,textarea:focus{outline:2px solid var(--orange);outline-offset:0;border-color:transparent}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  @media(max-width:620px){.row{grid-template-columns:1fr}}
+  .radios{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  .radios label{margin:0}
+  .radios input{position:absolute;opacity:0;pointer-events:none}
+  .radios span{display:inline-block;padding:9px 18px;border:2px solid var(--ink);border-radius:999px;font-size:14px;font-weight:600;cursor:pointer}
+  .radios input:checked + span{background:var(--orange);border-color:var(--orange)}
+  .radios input:focus-visible + span{outline:2px solid var(--orange);outline-offset:2px}
+  .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .actions{border-top:2px solid var(--ink);margin-top:30px;padding:26px 0 70px}
+  button{font-family:'Oswald',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:15px;padding:15px 34px;border:2px solid var(--orange);background:var(--orange);color:var(--ink);cursor:pointer;box-shadow:0 8px 24px rgba(239,121,56,.25)}
+  button:hover{background:var(--orange-hover);border-color:var(--orange-hover)}
+  button[disabled]{opacity:.5;cursor:default;box-shadow:none}
+  .status{margin-top:14px;font-size:14px;color:var(--sage)}
+  .status.err{color:#b3261e}
+  .done{display:none;padding:60px 0 80px}
+  .done h2{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:30px;margin:0 0 12px}
+  @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="form-view">
+<header class="wrap">
+  <span class="eyebrow">Welcome to Creatively Grow</span>
+  <h1>Let's get you <span>set up.</span></h1>
+  <p class="lede">These answers are everything we need to build your system: your website, your review requests, your missed-call texts and your old-customer campaign. Skip anything you're not sure about. We'll ask on a quick call.</p>
+  <p class="note">We'll never ask for a password here. Anything that needs your login, like Google or your calendar, we'll send you a simple "connect" link for.</p>
+</header>
+
+<form class="wrap" id="intake" novalidate>
+  <fieldset>
+    <legend>You</legend>
+    <div class="row">
+      <label class="f"><span class="lab">Your name</span><input type="text" name="contact_name" required maxlength="80" autocomplete="name"></label>
+      <label class="f"><span class="lab">Your cell</span><span class="hint">We text this number when a customer needs you.</span><input type="tel" name="phone" required maxlength="25" autocomplete="tel"></label>
+    </div>
+    <label class="f"><span class="lab">Your email</span><input type="email" name="email" required maxlength="254" autocomplete="email"></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Your business</legend>
+    <div class="row">
+      <label class="f"><span class="lab">The name customers know</span><input type="text" name="business_name" required maxlength="120"></label>
+      <label class="f"><span class="lab">Legal business name</span><span class="hint">If it's different. Check your tax paperwork.</span><input type="text" name="legal_name" maxlength="160"></label>
+    </div>
+    <label class="f"><span class="lab">Business address</span><input type="text" name="address" maxlength="300" autocomplete="street-address"></label>
+    <div class="row">
+      <label class="f"><span class="lab">Hours</span><input type="text" name="hours" maxlength="200" placeholder="Mon–Fri 8–5"></label>
+      <label class="f"><span class="lab">Towns you serve</span><input type="text" name="service_area" maxlength="300"></label>
+    </div>
+    <div class="row">
+      <label class="f"><span class="lab">Main business phone</span><input type="tel" name="business_phone" maxlength="25"></label>
+      <label class="f"><span class="lab">Website, if you have one</span><input type="url" name="website_url" maxlength="300" placeholder="https://"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>What you do</legend>
+    <label class="f"><span class="lab">Your top services</span><span class="hint">The 3 to 5 you want more of first.</span><textarea name="services" maxlength="1000"></textarea></label>
+    <label class="f"><span class="lab">What are you known for?</span><span class="hint">What customers say about you. A line or two is plenty.</span><textarea name="known_for" maxlength="1000"></textarea></label>
+    <label class="f"><span class="lab">What's a typical job worth?</span><input type="text" name="job_value" maxlength="120" placeholder="About $400"></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>How you talk to customers</legend>
+    <p class="why">Every text and email we write goes out in your name, so it should sound like you.</p>
+    <label class="f"><span class="lab">Your style</span><span class="radios">
+      <label><input type="radio" name="tone" value="casual"><span>Casual and friendly</span></label>
+      <label><input type="radio" name="tone" value="in_between"><span>In between</span></label>
+      <label><input type="radio" name="tone" value="formal"><span>Professional</span></label></span></label>
+    <label class="f"><span class="lab">Paste a text you've sent a customer</span><span class="hint">Any normal one. It shows us how you write.</span><textarea name="sample_text" maxlength="1000"></textarea></label>
+    <label class="f"><span class="lab">Anything we should never say?</span><span class="hint">Words you don't use, promises you can't make, discounts you don't give.</span><textarea name="avoid" maxlength="1000"></textarea></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Your past customers</legend>
+    <p class="why">We text the people who already know you and invite them back. This is usually where the fastest money is.</p>
+    <div class="row">
+      <label class="f"><span class="lab">About how many past customers?</span><input type="text" name="list_size" maxlength="60" placeholder="About 300"></label>
+      <label class="f"><span class="lab">When did you last reach out to them?</span><input type="text" name="last_contact" maxlength="120" placeholder="Never, last spring..."></label>
+    </div>
+    <label class="f"><span class="lab">Where is your customer list?</span><span class="hint">After you send this, reply to our email with the list attached. A spreadsheet with name, phone, email and last job date is perfect.</span><input type="text" name="list_location" maxlength="200" placeholder="Jobber, QuickBooks, my phone, a notebook..."></label>
+    <label class="f"><span class="lab">An offer for customers who come back</span><span class="hint">Something worth replying to, like $50 off, a free inspection, or priority booking.</span><textarea name="offer" maxlength="600"></textarea></label>
+    <label class="f"><span class="lab">If 20 old customers texted back this week, could you answer them all?</span><span class="radios">
+      <label><input type="radio" name="can_keep_up" value="yes"><span>Yes, no problem</span></label>
+      <label><input type="radio" name="can_keep_up" value="maybe"><span>Probably</span></label>
+      <label><input type="radio" name="can_keep_up" value="no"><span>No, I'm too busy</span></label></span></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Reviews</legend>
+    <p class="why">After every job, your customer gets a text asking how it went. Happy customers go to your Google page. Anyone unhappy comes to you privately first.</p>
+    <label class="f"><span class="lab">Your Google review link, or your business name on Google</span><input type="text" name="google_review" maxlength="300"></label>
+    <div class="row">
+      <label class="f"><span class="lab">What do you use to schedule jobs and send invoices?</span><input type="text" name="job_software" maxlength="160" placeholder="Jobber, Housecall Pro, paper..."></label>
+      <label class="f"><span class="lab">How do you know a job is finished?</span><input type="text" name="job_done" maxlength="200" placeholder="The tech tells me, I send the invoice..."></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Your phone number</legend>
+    <p class="why">Texts to your customers go out from a business number. You can keep the one you have.</p>
+    <label class="f"><span class="radios">
+      <label><input type="radio" name="phone_plan" value="keep"><span>Keep my current number</span></label>
+      <label><input type="radio" name="phone_plan" value="new"><span>Get a new number</span></label>
+      <label><input type="radio" name="phone_plan" value="not_sure"><span>Not sure</span></label></span></label>
+    <label class="f"><span class="lab">Who's your phone carrier?</span><input type="text" name="carrier" maxlength="120" placeholder="Verizon, AT&T, Comcast Business..."></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Booking</legend>
+    <p class="why">Only needed if we'll be booking appointments for you. Skip it otherwise.</p>
+    <label class="f"><span class="lab">What do you need to know before you book someone?</span><textarea name="qualify_questions" maxlength="800" placeholder="Do they own the home? What's the problem? What area?"></textarea></label>
+    <div class="row">
+      <label class="f"><span class="lab">How long is a first appointment or call?</span><input type="text" name="appt_length" maxlength="80" placeholder="15-minute call"></label>
+      <label class="f"><span class="lab">When are you free to take them?</span><input type="text" name="availability" maxlength="200" placeholder="Weekdays 9–3"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Texting registration</legend>
+    <p class="why">Phone carriers require every business that texts customers to register. We file it for you. It only needs what's on your tax paperwork.</p>
+    <div class="row">
+      <label class="f"><span class="lab">EIN (business tax ID)</span><span class="hint">Leave blank if you'd rather give it on a call.</span><input type="text" name="ein" maxlength="20" inputmode="numeric" autocomplete="off"></label>
+      <label class="f"><span class="lab">Business type</span><input type="text" name="entity_type" maxlength="80" placeholder="LLC, sole owner, corporation..."></label>
+    </div>
+    <label class="f"><span class="lab">Legal address, if different from above</span><input type="text" name="legal_address" maxlength="300"></label>
+    <label class="f"><span class="lab">Anything else we should know?</span><textarea name="anything_else" maxlength="1500"></textarea></label>
+  </fieldset>
+  <div class="trap" aria-hidden="true"><label>Company site<input type="text" name="company_site" tabindex="-1" autocomplete="off"></label></div>
+
+  <div class="actions">
+    <button type="submit" id="go">Send my answers</button>
+    <div class="status" id="status" role="status"></div>
+  </div>
+</form>
+</div>
+
+<div class="wrap done" id="done">
+  <h2>Got it. Thank you.</h2>
+  <p class="lede">Check your email: reply to it with your customer list and your logo attached. We'll start setting everything up and text you when it's ready for you to look at.</p>
+  <p class="lede">Questions: text or call <a href="tel:+17272708422" style="color:var(--orange)">(727) 270-8422</a>.</p>
+</div>
+
+<script>
+var loadedAt = Date.now();
+var form = document.getElementById('intake');
+form.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  var status = document.getElementById('status'), btn = document.getElementById('go');
+  status.className = 'status';
+  if (!form.checkValidity()) { var bad = form.querySelector(':invalid'); status.className = 'status err'; status.textContent = 'Please fill in the highlighted field.'; if (bad) { bad.focus(); bad.reportValidity(); } return; }
+  var data = Object.fromEntries(new FormData(form).entries());
+  data.fillMs = Date.now() - loadedAt;
+  btn.disabled = true; status.textContent = 'Sending…';
+  try {
+    var resp = await fetch('/api/client-intake', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
+    if (!resp.ok) throw new Error('status ' + resp.status);
+  } catch (err) {
+    console.error(err);
+    btn.disabled = false; status.className = 'status err';
+    status.textContent = 'That didn’t go through. Please try again, or text (727) 270-8422.';
+    return;
+  }
+  document.getElementById('form-view').style.display = 'none';
+  document.getElementById('done').style.display = 'block';
+  window.scrollTo(0, 0);
+});
+</script>
+</body>
+</html>
