@@ -59,6 +59,12 @@
   .opt input:checked + .opt-box{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange)}
   .opt input:focus-visible + .opt-box{outline:2px solid var(--orange);outline-offset:2px}
 </style>
+<!-- Meta pixel: Creatively Grow Website (4715176032136302) -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '4715176032136302');
+fbq('track', 'PageView');
+</script>
 </head>
 <body>
 <div id="form-view">
@@ -150,6 +156,11 @@ var form = document.getElementById('details');
 try {
   var saved = JSON.parse(localStorage.getItem('cgWebsite') || '{}');
   ['contact_name', 'phone', 'email', 'template', 'contact_id'].forEach(function (k) { if (saved[k]) form[k].value = saved[k]; });
+  // Square sends buyers here after paying. Count the $150 once per browser, and only for people who came through the pick page.
+  if (saved.template && window.fbq && !localStorage.getItem('cgWebsitePurchased')) {
+    fbq('track', 'Purchase', {value: 150, currency: 'USD'});
+    localStorage.setItem('cgWebsitePurchased', '1');
+  }
 } catch (err) {}
 
 form.addEventListener('submit', async function (e) {

@@ -62,6 +62,12 @@
   #custom-open{margin-top:6px}
   #custom{margin-top:24px}
 </style>
+<!-- Meta pixel: Creatively Grow Website (4715176032136302) -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '4715176032136302');
+fbq('track', 'PageView');
+</script>
 </head>
 <body>
 <header class="wrap">
@@ -182,7 +188,9 @@ form.addEventListener('submit', async function (e) {
     return;
   }
   if (!SQUARE_URL) { status.textContent = 'Got your pick! Devon will text you the payment link shortly.'; return; }
-  window.location.href = SQUARE_URL;
+  if (window.fbq) fbq('track', 'InitiateCheckout', {value: 150, currency: 'USD'});
+  // Give the pixel a moment to send before leaving for Square.
+  setTimeout(function () { window.location.href = SQUARE_URL; }, 300);
 });
 
 // Custom build: no checkout. Devon gets the request and calls to talk it through.
@@ -211,5 +219,7 @@ customForm.addEventListener('submit', async function (e) {
   customForm.innerHTML = '<p class="lede">Thanks! Devon will text you shortly to set up a time to talk.</p>';
 });
 </script>
+<!-- GHL chat: "$150 Website Checkout Chat", answered by the "Website Checkout Helper" Conversation AI agent -->
+<script src="https://widgets.leadconnectorhq.com/loader.js" data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js" data-widget-id="6b0d82756ad94fb81f682942"></script>
 </body>
 </html>
