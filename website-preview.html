@@ -30,6 +30,17 @@ fbq('track', 'PageView');
   .wp-h1 span { color:var(--orange); }
   .wp-sub { max-width:520px; font-size:17px; line-height:1.55; color:var(--sage); }
   .wp-sub b { color:var(--ink); }
+  .wp-pain { max-width:560px; font-size:19px; line-height:1.45; color:var(--ink); font-weight:500; margin:0; }
+  .wp-offer { list-style:none; margin:0; padding:14px 18px; border:2px solid var(--ink); background:#fffdf4; display:flex; flex-direction:column; gap:6px; max-width:560px; font-size:15px; line-height:1.4; color:var(--ink); }
+  .wp-offer li::before { content:'✓ '; color:var(--orange); font-weight:700; }
+  .wp-who { font-size:13px; color:var(--sage); margin:0; }
+  .wp-promise { font-size:14px; color:var(--ink); margin:0; font-weight:600; }
+  .wp-catch { max-width:760px; margin:0 auto; padding:48px clamp(18px,2.8vw,40px) 56px; display:flex; flex-direction:column; gap:20px; }
+  .wp-catch h2 { font-family:'Oswald',sans-serif; font-weight:700; text-transform:uppercase; font-size:clamp(30px,4vw,44px); line-height:0.95; color:var(--ink); margin:0; }
+  .wp-catch dl { margin:0; display:flex; flex-direction:column; gap:16px; }
+  .wp-catch dt { font-family:'Oswald',sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; font-size:18px; color:var(--ink); }
+  .wp-catch dd { margin:4px 0 0; font-size:16px; line-height:1.5; color:var(--sage); }
+  .wp-catch .wp-next { align-self:flex-start; }
 
   .wp-form { border-top:2px solid var(--ink); padding-top:22px; display:flex; flex-direction:column; gap:18px; max-width:600px; }
   .wp-progress { display:flex; align-items:center; gap:14px; font-family:'Oswald',sans-serif; font-weight:700; letter-spacing:0.16em; font-size:12px; color:var(--ink); }
@@ -92,7 +103,7 @@ fbq('track', 'PageView');
 
   /* Before/after loop shown until the build starts: the new site wipes over the old one, then back. */
   .wp-browser[hidden] { display:none; }
-  .wp-demo { transform:none; max-width:980px; border-width:3px; box-shadow:12px 12px 0 var(--orange), 12px 12px 0 3px var(--ink); }
+  .wp-demo { transform:none; max-width:min(980px, calc((100vh - 300px) * 1.6)); min-width:min(100%, 560px); border-width:3px; box-shadow:12px 12px 0 var(--orange), 12px 12px 0 3px var(--ink); }
   .wp-ba { position:relative; aspect-ratio:16/9; overflow:hidden; background:#fff; }
   .wp-ba img { display:block; width:100%; height:100%; object-fit:cover; }
   .wp-ba-after { position:absolute; inset:0; animation:wpWipe 9s ease-in-out infinite; }
@@ -100,21 +111,24 @@ fbq('track', 'PageView');
   .wp-ba-pill { position:absolute; top:10px; font-family:'Oswald',sans-serif; font-weight:700; font-size:15px; letter-spacing:0.16em; text-transform:uppercase; padding:6px 14px; border:2px solid var(--ink); }
   .wp-ba-b { left:10px; background:var(--cream); color:var(--ink); }
   .wp-ba-a { right:10px; background:var(--orange); color:var(--ink); }
-  @keyframes wpWipe { 0%,30% { clip-path:inset(0 0 0 100%); } 45%,78% { clip-path:inset(0 0 0 0); } 93%,100% { clip-path:inset(0 0 0 100%); } }
-  @keyframes wpLine { 0%,30% { left:100%; } 45%,78% { left:0; } 93%,100% { left:100%; } }
+  @keyframes wpWipe { 0%,38% { clip-path:inset(0 0 0 0); } 52%,78% { clip-path:inset(0 0 0 100%); } 92%,100% { clip-path:inset(0 0 0 0); } }
+  @keyframes wpLine { 0%,38% { left:0; } 52%,78% { left:100%; } 92%,100% { left:0; } }
 
   @media (max-width:900px) {
     .wp-left { padding-top:30px; gap:18px; }
     .wp-right { padding:24px 18px 30px; }
-    .wp-right .wp-tag { display:none; }
     .wp-browser { transform:none; box-shadow:6px 6px 0 var(--ink); }
-    .wp-demo { box-shadow:7px 7px 0 var(--orange), 7px 7px 0 3px var(--ink); }
+    .wp-demo { max-width:980px; min-width:0; box-shadow:7px 7px 0 var(--orange), 7px 7px 0 3px var(--ink); }
     .wp-demo .wp-chrome { padding:7px 9px; gap:6px; }
     .wp-demo .wp-url { font-size:11px; padding:2px 10px; }
     .wp-ba-pill { top:6px; font-size:10px; padding:3px 7px; }
     .wp-ba-b { left:6px; }
     .wp-ba-a { right:6px; }
     .wp-row { grid-template-columns:1fr; gap:16px; }
+    .wp-pain { font-size:16px; }
+    .wp-sub { font-size:15px; }
+    .wp-offer { font-size:14px; padding:10px 14px; }
+    .wp-right { padding-bottom:20px; gap:12px; }
     .wp-page { min-height:0; }
     .wp-hero { height:110px; }
   }
@@ -137,30 +151,20 @@ fbq('track', 'PageView');
 
   <div class="wp-main">
     <div class="wp-left">
-      <span class="wp-eyebrow">Your new website · 60 seconds</span>
+      <span class="wp-eyebrow">Your new website · about a minute</span>
       <h1 class="wp-h1">See it <span>before</span> you pay</h1>
-      <p class="wp-sub">Three quick questions. We build your new site while you watch, with your name, services and info on it. <b>Like it? It's yours for $150, one time.</b></p>
+      <p class="wp-pain">Customers check your site before they call. If it looks old on a phone, they call the next guy.</p>
+      <p class="wp-sub">Three quick questions. We build your new site while you watch, with your name, services and info on it.</p>
+      <ul class="wp-offer">
+        <li><b>$150, one time.</b> The site is yours to keep.</li>
+        <li>Want us to host it? $15 a month, optional.</li>
+      </ul>
+      <p class="wp-who">Built by Creatively Grow, the team behind video work for Coca-Cola.</p>
 
       <form class="wp-form" id="wpForm" novalidate>
         <div class="wp-progress" aria-hidden="true"><span id="wpCount">01 / 03</span><div class="wp-bars"><i class="on"></i><i></i><i></i></div></div>
 
         <div class="wp-step" data-step="0">
-          <label class="wp-q" for="wpName" tabindex="-1">What's your name?</label>
-          <div class="wp-field"><input class="wp-input" id="wpName" type="text" autocomplete="name" placeholder="First and last name" maxlength="80"></div>
-          <div class="wp-actions"><button type="submit" class="wp-next">Next &nbsp;&rarr;</button></div>
-        </div>
-
-        <div class="wp-step" data-step="1" hidden>
-          <h2 class="wp-q" tabindex="-1">Where do we send it?</h2>
-          <div class="wp-row">
-            <div class="wp-field"><label class="wp-label" for="wpPhone">Mobile number</label><input class="wp-input" id="wpPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(727) 555-0134" maxlength="17"></div>
-            <div class="wp-field"><label class="wp-label" for="wpEmail">Email</label><input class="wp-input" id="wpEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@yourbusiness.com" maxlength="254"></div>
-          </div>
-          <div class="wp-actions"><button type="submit" class="wp-next">Next &nbsp;&rarr;</button><button type="button" class="wp-link wp-back">Back</button></div>
-          <p class="wp-fine">We text you the link so you don't lose it. No spam.</p>
-        </div>
-
-        <div class="wp-step" data-step="2" hidden>
           <label class="wp-q" for="wpSite" tabindex="-1">What's your website?</label>
           <div class="wp-field" id="wpSiteField"><input class="wp-input" id="wpSite" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="yourbusiness.com" maxlength="300"></div>
           <div class="wp-basics" id="wpBasics" hidden>
@@ -171,12 +175,32 @@ fbq('track', 'PageView');
               <div class="wp-field"><label class="wp-label" for="wpTown">Town</label><input class="wp-input" id="wpTown" type="text" autocomplete="address-level2" placeholder="Clearwater, FL" maxlength="80"></div>
             </div>
           </div>
+          <div class="wp-actions">
+            <button type="submit" class="wp-next">Next &nbsp;&rarr;</button>
+            <button type="button" class="wp-link" id="wpNoSite">No website yet</button>
+            <button type="button" class="wp-link" id="wpHasSite" hidden>I have a website</button>
+          </div>
+        </div>
+
+        <div class="wp-step" data-step="1" hidden>
+          <label class="wp-q" for="wpName" tabindex="-1">What's your name?</label>
+          <div class="wp-field"><input class="wp-input" id="wpName" type="text" autocomplete="name" placeholder="First and last name" maxlength="80"></div>
+          <div class="wp-actions"><button type="submit" class="wp-next">Next &nbsp;&rarr;</button><button type="button" class="wp-link wp-back">Back</button></div>
+        </div>
+
+        <div class="wp-step" data-step="2" hidden>
+          <h2 class="wp-q" tabindex="-1">Where do we text your preview?</h2>
+          <div class="wp-row">
+            <div class="wp-field"><label class="wp-label" for="wpPhone">Mobile number</label><input class="wp-input" id="wpPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(727) 555-0134" maxlength="17"></div>
+            <div class="wp-field"><label class="wp-label" for="wpEmail">Email (optional)</label><input class="wp-input" id="wpEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@yourbusiness.com" maxlength="254"></div>
+          </div>
           <div class="wp-hp" aria-hidden="true"><label>Company site<input type="text" id="wpHp" tabindex="-1" autocomplete="off"></label></div>
           <div class="wp-actions">
-            <button type="submit" class="wp-next" id="wpBuild">Build my site &nbsp;&rarr;</button>
-            <button type="button" class="wp-link" id="wpNoSite">No website yet</button>
+            <button type="submit" class="wp-next" id="wpBuild">Build my free preview &nbsp;&rarr;</button>
             <button type="button" class="wp-link wp-back">Back</button>
           </div>
+          <p class="wp-promise">2 rounds of changes. Still don't love it? You get your $150 back.</p>
+          <p class="wp-fine">We text you the link so you don't lose it. No spam.</p>
         </div>
 
         <p class="wp-err" id="wpErr" role="alert" aria-live="polite"></p>
@@ -184,7 +208,7 @@ fbq('track', 'PageView');
       </form>
 
       <div class="wp-building" id="wpBuilding" hidden>
-        <h2 class="wp-q" id="wpBuildTitle" tabindex="-1">Building your site…</h2>
+        <h2 class="wp-q" id="wpBuildTitle" tabindex="-1">Building your preview…</h2>
         <ul class="wp-log" id="wpLog" aria-live="polite"></ul>
         <span class="wp-timer" id="wpTimer">0s</span>
       </div>
@@ -214,6 +238,17 @@ fbq('track', 'PageView');
     </div>
   </div>
 
+  <section class="wp-catch" aria-labelledby="wpCatchTitle">
+    <h2 id="wpCatchTitle">What's the catch?</h2>
+    <dl>
+      <div><dt>Do I own it?</dt><dd>Yes. $150 one time and the site is yours.</dd></div>
+      <div><dt>What does hosting cost?</dt><dd>$15 a month if you want us to host it. It's optional.</dd></div>
+      <div><dt>What if I don't like it?</dt><dd>You get 2 rounds of changes. Still don't love it? You get your $150 back.</dd></div>
+      <div><dt>Do I have to get on a call?</dt><dd>No. Ask anything in the chat and you'll get an answer right away.</dd></div>
+    </dl>
+    <button type="button" class="wp-next" id="wpCatchGo">See my new site free &nbsp;&rarr;</button>
+  </section>
+
   <div style="background:#14100c; padding:28px 40px">
     <div style="display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap">
       <img src="assets/logo.webp" alt="Creatively Grow" style="height:26px; width:auto">
@@ -222,7 +257,6 @@ fbq('track', 'PageView');
   </div>
 </div>
 
-<script src="editorial.js?v=10"></script>
 <script>
 (function () {
   var form = document.getElementById('wpForm');
@@ -247,7 +281,7 @@ fbq('track', 'PageView');
     errEl.textContent = '';
     if (focus) {
       var target = steps[i].querySelector('.wp-input:not([hidden])');
-      if (i === 2 && noSite) target = $('wpBiz');
+      if (i === 0 && noSite) target = $('wpBiz');
       (target || steps[i].querySelector('.wp-q')).focus({ preventScroll: true });
     }
   }
@@ -269,14 +303,17 @@ fbq('track', 'PageView');
     if (d.length > 3) return '(' + d.slice(0, 3) + ') ' + d.slice(3);
     return d;
   }
-  $('wpPhone').addEventListener('input', function () { this.value = formatPhone(this.value); });
+  // Format as they type only when typing at the end, so editing in the middle doesn't jump the cursor.
+  $('wpPhone').addEventListener('input', function () { if (this.selectionStart === this.value.length) this.value = formatPhone(this.value); });
+  $('wpPhone').addEventListener('blur', function () { this.value = formatPhone(this.value); });
 
   function showBasics(note) {
     noSite = true;
     basics.hidden = false;
-    steps[2].querySelector('.wp-q').textContent = 'Tell us about your business';
+    steps[0].querySelector('.wp-q').textContent = 'Tell us about your business';
     $('wpBasicsNote').textContent = note;
     $('wpNoSite').hidden = true;
+    $('wpHasSite').hidden = false;
     $('wpBiz').focus({ preventScroll: true });
   }
   $('wpNoSite').addEventListener('click', function () {
@@ -284,17 +321,28 @@ fbq('track', 'PageView');
     $('wpSite').value = '';
     showBasics('No problem. Give us the basics.');
   });
+  // Undo "No website yet" if they tapped it by mistake.
+  $('wpHasSite').addEventListener('click', function () {
+    noSite = false;
+    basics.hidden = true;
+    $('wpSiteField').hidden = false;
+    steps[0].querySelector('.wp-q').textContent = "What's your website?";
+    $('wpNoSite').hidden = false;
+    $('wpHasSite').hidden = true;
+    errEl.textContent = '';
+    $('wpSite').focus({ preventScroll: true });
+  });
 
   function validate(i) {
-    if (i === 0 && val('wpName').length < 2) return 'What should we call you?';
-    if (i === 1) {
-      var d = val('wpPhone').replace(/\D/g, '');
-      if (!(d.length === 10 || (d.length === 11 && d.charAt(0) === '1'))) return 'Enter a 10-digit mobile number so we can text you the link.';
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('wpEmail'))) return 'Enter your email so we can send it there too.';
-    }
-    if (i === 2) {
+    if (i === 0) {
       if (!noSite && !/\w\.\w/.test(val('wpSite'))) return 'Type your web address, or tap "No website yet".';
       if (noSite && !(val('wpBiz') && val('wpTrade') && val('wpTown'))) return 'Fill in your business name, what you do and your town.';
+    }
+    if (i === 1 && val('wpName').length < 2) return 'What should we call you?';
+    if (i === 2) {
+      var d = val('wpPhone').replace(/\D/g, '');
+      if (!(d.length === 10 || (d.length === 11 && d.charAt(0) === '1'))) return 'Enter a 10-digit mobile number so we can text you the link.';
+      if (val('wpEmail') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('wpEmail'))) return 'That email looks off. Fix it, or leave it blank.';
     }
     return '';
   }
@@ -335,7 +383,7 @@ fbq('track', 'PageView');
   }
   function stopLog() { clearTimeout(logTimer); clearInterval(clockTimer); }
 
-  function backToForm(message) {
+  function backToForm(message, step) {
     stopLog();
     browser.classList.remove('busy');
     browser.hidden = true;
@@ -343,7 +391,7 @@ fbq('track', 'PageView');
     $('wpBuilding').hidden = true;
     form.hidden = false;
     $('wpBuild').disabled = false;
-    show(2, false);
+    show(step || 2, false);
     errEl.textContent = message;
   }
 
@@ -360,7 +408,6 @@ fbq('track', 'PageView');
     try { browser.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
     $('wpTag').innerHTML = '<b>Building</b> &nbsp;about a minute';
     startLog();
-    if (window.fbq && !leadSent) { fbq('track', 'Lead'); leadSent = true; }
 
     fetch('/api/website-preview', {
       method: 'POST',
@@ -375,11 +422,13 @@ fbq('track', 'PageView');
     }).then(function (d) {
       if (d.needBasics) {
         $('wpSiteField').hidden = true;
-        backToForm('');
+        backToForm('', 0);
         showBasics("We couldn't open " + (siteHost(val('wpSite')) || 'that site') + '. Give us the basics and we\'ll build it from those.');
         return;
       }
       if (!d.url) throw d;
+      // Count the lead only once a preview was actually built.
+      if (window.fbq && !leadSent) { fbq('track', 'Lead'); leadSent = true; }
       stopLog();
       var log = $('wpLog');
       if (log.lastElementChild) log.lastElementChild.classList.add('done');
@@ -390,6 +439,12 @@ fbq('track', 'PageView');
       backToForm('That didn’t go through. Try again in a moment, or use the chat in the corner.');
     });
   }
+
+  // The "What's the catch?" button takes them back up to the quiz.
+  $('wpCatchGo').addEventListener('click', function () {
+    form.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    setTimeout(function () { (steps[cur].querySelector('.wp-input:not([hidden])') || steps[cur].querySelector('.wp-q')).focus({ preventScroll: true }); }, reduce ? 0 : 500);
+  });
 
   show(0, false);
 })();

@@ -44,7 +44,7 @@ const PREVIEW_CSS = `
 .pv-claim small{display:block;font-size:12px;color:#4e5a4e}
 .pv-msg{width:100%;text-align:center;font-size:13px;color:#b3401a;min-height:0}
 body{padding-bottom:110px}
-@media (max-width:600px){.pv-top{font-size:10px;letter-spacing:.12em;padding:7px 10px}.pv-claim{gap:8px;padding:10px 12px}.pv-claim p{font-size:13px;text-align:center}.pv-claim small{display:none}.pv-claim button{width:100%;padding:14px 20px}body{padding-bottom:120px}}
+@media (max-width:600px){.pv-top{font-size:10px;letter-spacing:.12em;padding:7px 10px}.pv-claim{gap:8px;padding:10px 12px}.pv-claim p{font-size:13px;text-align:center}.pv-claim small{font-size:11px}.pv-claim button{width:100%;padding:14px 20px}body{padding-bottom:120px}}
 .call-bar{display:none!important}
 `;
 

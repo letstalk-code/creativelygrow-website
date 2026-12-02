@@ -311,19 +311,20 @@ async function handleBuild(req, res, body) {
     if (value) clean[key] = value;
   }
   if (clean.email) clean.email = clean.email.toLowerCase();
+  // Email is optional; a bad one is dropped rather than blocking the build.
+  if (clean.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean.email)) delete clean.email;
   if (clean.phone) clean.phone = clean.phone.replace(/[^\d+() -]/g, '').trim();
   const phoneDigits = String(clean.phone || '').replace(/\D/g, '');
   const validPhone = phoneDigits.length === 10 || (phoneDigits.length === 11 && phoneDigits.startsWith('1'));
-  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean.email || '');
   const hasBasics = clean.business && clean.trade && clean.town;
-  if (!clean.contact_name || !validPhone || !validEmail || (!clean.website && !hasBasics)) {
-    return res.status(400).json({ error: 'name, phone, email and a website (or business, trade and town) are needed' });
+  if (!clean.contact_name || !validPhone || (!clean.website && !hasBasics)) {
+    return res.status(400).json({ error: 'name, phone and a website (or business, trade and town) are needed' });
   }
 
   // Same bot filter as the other site forms.
   const tooFast = !(Number(body.fillMs) >= 3000);
   const trapFilled = String(body.company_site || '').trim() !== '';
-  const [emailLocal, emailDomain] = clean.email.split('@');
+  const [emailLocal, emailDomain] = (clean.email || '@').split('@');
   const dottedGmail = ['gmail.com', 'googlemail.com'].includes(emailDomain) && (emailLocal.match(/\./g) || []).length >= 3;
   if (tooFast || trapFilled || dottedGmail) {
     console.warn('website-preview dropped as spam', { tooFast, trapFilled, dottedGmail });
@@ -343,7 +344,7 @@ async function handleBuild(req, res, body) {
   const payload = { locationId: process.env.GHL_LOCATION_ID, phone: clean.phone };
   if (!existing || !existing.firstName) payload.firstName = firstName;
   if (lastName && (!existing || !existing.lastName)) payload.lastName = lastName;
-  if (!existing || !existing.email) payload.email = clean.email;
+  if (clean.email && (!existing || !existing.email)) payload.email = clean.email;
   if (clean.business && (!existing || !existing.companyName)) payload.companyName = clean.business;
   if (clean.website && (!existing || !existing.website)) payload.website = clean.website;
   if (!existing || !existing.source) payload.source = 'website-preview';
@@ -387,7 +388,7 @@ async function handleBuild(req, res, body) {
 
   const data = {
     client,
-    lead: { contact_name: clean.contact_name, phone: clean.phone, email: clean.email, website: site ? site.url : (clean.website || '') },
+    lead: { contact_name: clean.contact_name, phone: clean.phone, email: clean.email || '', website: site ? site.url : (clean.website || '') },
     createdAt: new Date().toISOString(),
   };
   const noteResp = await ghlPost(`/contacts/${contactId}/notes`, { body: `${MARKER}\n${JSON.stringify(data)}` });
