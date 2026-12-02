@@ -46,6 +46,27 @@ const ghlHeaders = () => ({
 const ghlPost = (path, payload) => fetch(GHL + path, { method: 'POST', headers: ghlHeaders(), body: JSON.stringify(payload) });
 const ghlGet = (path) => fetch(GHL + path, { headers: ghlHeaders() });
 
+const ALLOWED_HOST_RE = /^(?:(?:www\.)?creativelygrow\.com|creativelygrow-website-[a-z0-9-]+-letstalk-codes-projects\.vercel\.app)$/i;
+
+function publicBaseUrl(req) {
+  if (process.env.PUBLIC_BASE_URL) return process.env.PUBLIC_BASE_URL.replace(/\/$/, '');
+  const rawHost = String((req && req.headers && (req.headers['x-forwarded-host'] || req.headers.host)) || '')
+    .split(',')[0].trim().replace(/:\d+$/, '');
+  return ALLOWED_HOST_RE.test(rawHost) ? `https://${rawHost}` : 'https://creativelygrow.com';
+}
+
+function allowedOrigin(origin) {
+  try {
+    const u = new URL(String(origin || ''));
+    return u.protocol === 'https:' && ALLOWED_HOST_RE.test(u.hostname);
+  } catch (e) {
+    return false;
+  }
+}
+
+const escHtml = (v) => String(v == null ? '' : v)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
 async function sendSafely(label, promise) {
   try {
     const resp = await promise;
@@ -397,14 +418,24 @@ async function handleBuild(req, res, body) {
     return res.status(502).json({ error: 'could not save' });
   }
   const noteId = (((await noteResp.json()) || {}).note || {}).id;
+  if (!noteId) return res.status(502).json({ error: 'could not save' });
   const path = `/my-site?t=${contactId}_${noteId}`;
-  const link = `https://creativelygrow.com${path}`;
+  const link = `${publicBaseUrl(req)}${path}`;
 
   await sendSafely('preview SMS', ghlPost('/conversations/messages', {
     type: 'SMS',
     contactId,
     message: `Hi ${firstName}, here's the new website we made for ${client.business}: ${link} Like it? It's yours for $150, one time. Questions? Just reply here.`,
   }));
+  if (clean.email) {
+    await sendSafely('preview Email', ghlPost('/conversations/messages', {
+      type: 'Email',
+      contactId,
+      emailFrom: 'Creatively Grow <letstalk@creativelygrow.com>',
+      subject: `Your new website preview for ${client.business}`,
+      html: `<p>Hi ${escHtml(firstName)},</p><p>Here is the new website preview we put together for <strong>${escHtml(client.business)}</strong>:</p><p><a href="${escHtml(link)}">${escHtml(link)}</a></p><p>Free to look. Like it? It's yours for $150, one time (2 rounds of changes, money back if you're not happy).</p><p>Questions? Just reply to this email or text (727) 270-8422.</p><p>Devon<br>Creatively Grow</p>`,
+    }));
+  }
   const notifyId = process.env.GHL_NOTIFY_CONTACT_ID;
   if (notifyId) {
     await sendSafely('Devon alert', ghlPost('/conversations/messages', {
@@ -421,14 +452,14 @@ async function handleClaim(req, res, body) {
   if (!preview) return res.status(404).json({ error: 'preview not found' });
   const { contactId, data } = preview;
   const look = LOOKS[data.client.look];
-  const link = `https://creativelygrow.com/my-site?t=${preview.contactId}_${preview.noteId}`;
+  const link = `${publicBaseUrl(req)}/my-site?t=${preview.contactId}_${preview.noteId}`;
   await sendSafely('tag add', ghlPost(`/contacts/${contactId}/tags`, { tags: ['website-picked'] }));
   await sendSafely('claim note', ghlPost(`/contacts/${contactId}/notes`, {
     body: `$150 website: clicked "Make it mine" on their preview, sent to Square checkout\nLook: ${look.name} (${data.client.look})\nBusiness: ${data.client.business}\nPreview: ${link}`,
   }));
   const notifyId = process.env.GHL_NOTIFY_CONTACT_ID;
   if (notifyId) {
-    await sendSafely('Devon alert', ghlPost('/conversations/messages', {
+    await sendSafely('Devon alert', ghlPost(`/conversations/messages`, {
       type: 'SMS',
       contactId: notifyId,
       message: `$150 site: ${data.client.business} clicked Make it mine, sent to checkout. ${data.lead.contact_name}, ${data.lead.phone}. ${link}`,
@@ -456,7 +487,9 @@ async function handleView(req, res) {
 }
 
 module.exports = async (req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', 'https://creativelygrow.com');
+  const origin = req && req.headers && req.headers.origin;
+  res.setHeader('Access-Control-Allow-Origin', allowedOrigin(origin) ? origin : 'https://creativelygrow.com');
+  res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') return res.status(204).end();
