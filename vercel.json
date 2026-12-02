@@ -19,6 +19,10 @@
   ],
   "rewrites": [
     {
+      "source": "/my-site",
+      "destination": "/api/website-preview"
+    },
+    {
       "source": "/s",
       "destination": "/api/share"
     },
@@ -38,5 +42,10 @@
       "source": "/_next/:path*",
       "destination": "https://creativelygrow-next.vercel.app/_next/:path*"
     }
-  ]
+  ],
+  "functions": {
+    "api/website-preview.js": {
+      "maxDuration": 120
+    }
+  }
 }

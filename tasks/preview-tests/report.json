@@ -1,0 +1,46 @@
+[
+  {
+    "name": "plumbing",
+    "mkey": "sonnet",
+    "look": "Strong & Direct",
+    "headline": "Clearwater's Plumbers Since 1951",
+    "contentSec": 8.322,
+    "designSec": 7.645,
+    "cssChars": 1723,
+    "fonts": "https://fonts.googleapis.com/css2?display=swap&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;600;700",
+    "idea": "An oversized condensed headline anchored by a thick water-blue rule, set against a deep navy hero with the red call buttons as the only hot color."
+  },
+  {
+    "name": "lawn",
+    "mkey": "sonnet",
+    "look": "Fresh & Bold",
+    "headline": "Quality lawn care and great service",
+    "contentSec": 8.895,
+    "designSec": 8.626,
+    "cssChars": 1890,
+    "fonts": "https://fonts.googleapis.com/css2?display=swap&family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;600;700",
+    "idea": "An oversized condensed headline locked to a thick red edge bar over a deep blue-shaded hero, turning the brand's blue and red into a bold spirit-of-sport mowing-stripe identity."
+  },
+  {
+    "name": "lawn",
+    "mkey": "opus",
+    "look": "Fresh & Bold",
+    "headline": "A tidy lawn you can be proud of",
+    "contentSec": 10.433,
+    "designSec": 10.194,
+    "cssChars": 1830,
+    "fonts": "https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Black&display=swap",
+    "idea": "A striped-lawn band of alternating mower stripes in the brand blues runs under the hero, echoed by a ruled, menu-style service list instead of cards."
+  },
+  {
+    "name": "plumbing",
+    "mkey": "opus",
+    "look": "Strong & Direct",
+    "headline": "Fast, reliable plumbing done right",
+    "contentSec": 10.695,
+    "designSec": 9.861,
+    "cssChars": 1756,
+    "fonts": "https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Archivo:wght@500;700;900&family=Inter:wght@400;600;700&display=swap",
+    "idea": "The services become a numbered plumbing work-order ledger — oversized Gulf-blue 01–06 numerals in a ruled grid — beneath a deep navy hero closed by a waterline stripe."
+  }
+]

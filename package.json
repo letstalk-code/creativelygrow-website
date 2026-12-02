@@ -1,4 +1,7 @@
 {
   "name": "creativelygrow-website",
-  "private": true
+  "private": true,
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
+  }
 }
