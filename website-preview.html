@@ -558,6 +558,18 @@ fbq('track', 'PageView');
       else window.location.href = 'sms:+17272708422';
     })();
   };
+  // Hide the chat's own greeting pop-up (the avatar bubble does that job); the chat button stays.
+  (function hidePrompt() {
+    var w = document.querySelector('chat-widget'), r = w && w.shadowRoot;
+    if (r) {
+      if (!r.getElementById('cgNoPrompt')) {
+        var st = document.createElement('style'); st.id = 'cgNoPrompt';
+        st.textContent = '.lc_text-widget--prompt,[class*="lc_text-widget_prompt"]{display:none!important}';
+        r.appendChild(st);
+      }
+    }
+    setTimeout(hidePrompt, 500);
+  })();
   if (window.matchMedia('(min-width: 900px)').matches) loadChat();
   document.getElementById('wpAsk').addEventListener('click', function () { openAsk(this); });
   document.getElementById('wpCatchChat').addEventListener('click', function (e) { e.preventDefault(); openAsk(document.getElementById('wpAsk')); });
@@ -582,7 +594,7 @@ fbq('track', 'PageView');
   <button type="button" class="cg-vid-open" aria-label="Chat with us about your $150 website">
     <video src="/assets/chat-bubble-150.mp4" poster="/assets/chat-bubble-150.jpg" muted autoplay loop playsinline preload="metadata"></video>
     <span class="cg-vid-tag">AI assistant</span>
-    <span class="cg-vid-cap">Questions about your $150 site? <b>Tap to ask</b></span>
+    <span class="cg-vid-cap">Questions about your $150 site? <b>Tap to hear me</b></span>
   </button>
 </div>
 <script>
@@ -593,9 +605,19 @@ fbq('track', 'PageView');
   box.querySelector('.cg-vid-x').addEventListener('click', function () {
     box.hidden = true; sessionStorage.setItem('cgVidClosed', '1');
   });
-  box.querySelector('.cg-vid-open').addEventListener('click', function () {
-    box.hidden = true;
+  var open = box.querySelector('.cg-vid-open'), vid = box.querySelector('video'), cap = box.querySelector('.cg-vid-cap');
+  var talking = false;
+  function goChat() {
+    vid.muted = true; box.hidden = true;
     if (window.cgOpenChat) window.cgOpenChat(); else window.location.href = 'sms:+17272708422';
+  }
+  open.addEventListener('click', function () {
+    if (talking) { goChat(); return; }          // second tap = skip to the chat
+    talking = true;
+    vid.loop = false; vid.muted = false; vid.currentTime = 0;
+    var p = vid.play(); if (p && p.catch) p.catch(function () { goChat(); });
+    cap.innerHTML = '<b>Tap to chat</b>';
+    vid.addEventListener('ended', goChat, { once: true });  // when she finishes, the chat opens
   });
 })();
 </script>
