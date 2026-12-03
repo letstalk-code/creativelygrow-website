@@ -166,13 +166,13 @@ async function handleLead(req, res, body) {
       const replies = [];
       if (validPhone) replies.push({
         type: 'SMS', contactId,
-        message: `Hi, it's Devon with Creatively Grow. Got your request for ${business}. ${said} Nothing to pay for the first 30 days. Reply here with any questions.`,
+        message: `Hi, it's Devon with Creatively Grow. Got your request for ${business}. ${said} Reply here with any questions.`,
       });
       if (validEmail) replies.push({
         type: 'Email', contactId,
         emailFrom: 'Devon <devon@mail.creativelygrow-web.com>',
         subject: `Your ChatGPT check for ${business}`,
-        html: `<p>Hi,</p><p>${escapeHtml(said)}</p><p>I'll set up the listing and keep it current, and you pay nothing for the first 30 days. Just reply to this email and I'll get started.</p><p>Devon<br>Creatively Grow<br>St. Petersburg, FL</p><p style="font-size:12px;color:#777">Creatively Grow is not affiliated with OpenAI. ChatGPT is a trademark of OpenAI.</p>`,
+        html: `<p>Hi,</p><p>${escapeHtml(said)}</p><p>I'll set up your listing for you. Just reply to this email and I'll get started.</p><p>Devon<br>Creatively Grow<br>St. Petersburg, FL</p><p style="font-size:12px;color:#777">Creatively Grow is not affiliated with OpenAI. ChatGPT is a trademark of OpenAI.</p>`,
       });
 
       // Alert to Devon, in plain words.
