@@ -150,23 +150,51 @@ async function handleLead(req, res, body) {
         body: JSON.stringify({ body: `ChatGPT check page: ${business} (${trade}). Result: ${result}.` }),
       }).catch((e) => console.error('note failed', e));
 
+      const resultWords = {
+        named: 'ChatGPT named them',
+        not_named: "ChatGPT didn't mention them",
+        unavailable: 'the check could not run, so run it by hand',
+      }[result];
+
+      // Confirmation to the visitor, on whichever channel they gave. They asked for this, so it is
+      // an answer to them, not outreach. Wording promises nothing about placement.
+      const said = {
+        named: `ChatGPT named ${business} when we asked who to call for ${trade} in Tampa. Claiming your listing is how you keep what it says accurate.`,
+        not_named: `ChatGPT didn't mention ${business} when we asked who to call for ${trade} in Tampa. Claiming and setting up your listing is how you control what it says about you.`,
+        unavailable: `I'll run the ChatGPT check for ${business} by hand and send you exactly what it says.`,
+      }[result];
+      const replies = [];
+      if (validPhone) replies.push({
+        type: 'SMS', contactId,
+        message: `Hi, it's Devon with Creatively Grow. Got your request for ${business}. ${said} Nothing to pay for the first 30 days. Reply here with any questions.`,
+      });
+      if (validEmail) replies.push({
+        type: 'Email', contactId,
+        emailFrom: 'Devon <devon@mail.creativelygrow-web.com>',
+        subject: `Your ChatGPT check for ${business}`,
+        html: `<p>Hi,</p><p>${escapeHtml(said)}</p><p>I'll set up the listing and keep it current, and you pay nothing for the first 30 days. Just reply to this email and I'll get started.</p><p>Devon<br>Creatively Grow<br>St. Petersburg, FL</p><p style="font-size:12px;color:#777">Creatively Grow is not affiliated with OpenAI. ChatGPT is a trademark of OpenAI.</p>`,
+      });
+
+      // Alert to Devon, in plain words.
       const notifyId = process.env.GHL_NOTIFY_CONTACT_ID;
       if (notifyId) {
-        const summary = [business, trade, validPhone && phone, validEmail && email, `check: ${result}`].filter(Boolean).join(' — ');
-        for (const alert of [
-          { type: 'SMS', contactId: notifyId, message: `ChatGPT check lead: ${summary}` },
+        const summary = [`New lead: ${business} (${trade})`, validPhone && `phone ${phone}`, validEmail && `email ${email}`, `Result: ${resultWords}.`].filter(Boolean).join('. ').replace('.. ', '. ');
+        replies.push(
+          { type: 'SMS', contactId: notifyId, message: summary },
           {
             type: 'Email', contactId: notifyId,
             emailFrom: 'Creatively Grow <letstalk@creativelygrow.com>',
-            subject: `ChatGPT check lead: ${business}`,
+            subject: `New ChatGPT check lead: ${business}`,
             html: `<p>${escapeHtml(summary)}</p>`,
           },
-        ]) {
-          // Independent, so one failing channel still leaves the other.
-          await fetch('https://services.leadconnectorhq.com/conversations/messages', {
-            method: 'POST', headers: H, body: JSON.stringify(alert),
-          }).catch((e) => console.error(`${alert.type} alert failed`, e));
-        }
+        );
+      }
+      // Independent, so one failing message still leaves the others.
+      for (const m of replies) {
+        await fetch('https://services.leadconnectorhq.com/conversations/messages', {
+          method: 'POST', headers: H, body: JSON.stringify(m),
+        }).then(async (r) => { if (!r.ok) console.error(`${m.type} failed`, r.status, await r.text()); })
+          .catch((e) => console.error(`${m.type} error`, e));
       }
     }
     return res.status(200).json({ ok: true });
