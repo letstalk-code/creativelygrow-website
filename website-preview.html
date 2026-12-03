@@ -582,6 +582,7 @@ fbq('track', 'PageView');
 .cg-vid button{font:inherit;text-transform:none;letter-spacing:normal;box-shadow:none;margin:0}
 .cg-vid-open{display:block;width:100%;padding:0;border:3px solid #ef7938;border-radius:16px;overflow:hidden;background:#14100c;cursor:pointer;position:relative;box-shadow:0 10px 28px rgba(20,16,12,.35);animation:cgVidIn .35s ease-out}
 .cg-vid-open video{display:block;width:100%;height:172px;object-fit:cover}
+.cg-vid-tag{position:absolute;top:6px;left:6px;background:rgba(20,16,12,.7);color:#f9f8eb;font:600 10px/1 'Inter',system-ui,sans-serif;letter-spacing:.04em;padding:3px 7px;border-radius:999px}
 .cg-vid-cap{display:block;padding:7px 8px 8px;background:#14100c;color:#f9f8eb;font:500 11px/1.3 'Inter',system-ui,sans-serif;text-align:left}
 .cg-vid-cap b{color:#ef7938;font-weight:700}
 .cg-vid-x{position:absolute;top:-10px;right:-10px;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:#14100c;color:#f9f8eb;font-size:16px;line-height:26px;text-align:center;cursor:pointer;z-index:1}
@@ -592,6 +593,7 @@ fbq('track', 'PageView');
   <button type="button" class="cg-vid-x" aria-label="Close video">&times;</button>
   <button type="button" class="cg-vid-open" aria-label="Chat with us about your $150 website">
     <video src="/assets/chat-bubble-150.mp4" poster="/assets/chat-bubble-150.jpg" muted autoplay loop playsinline preload="metadata"></video>
+    <span class="cg-vid-tag">Grace</span>
     <span class="cg-vid-cap">Questions about your $150 site? <b>Tap to hear me</b></span>
   </button>
 </div>
