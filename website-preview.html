@@ -544,8 +544,8 @@ fbq('track', 'PageView');
     document.body.appendChild(s);
   }
   function openAsk(el) {
-    loadChat();
-    if (el) el.textContent = 'Chat is in the bottom-right corner (or text (727) 270-8422)';
+    window.cgOpenChat();
+    if (el) el.textContent = 'Opening chat... (or text (727) 270-8422)';
   }
   // Used by the avatar video bubble: load the chat if needed, then open it once it's ready.
   window.cgOpenChat = function () {
@@ -558,13 +558,13 @@ fbq('track', 'PageView');
       else window.location.href = 'sms:+17272708422';
     })();
   };
-  // Hide the chat's own greeting pop-up (the avatar bubble does that job); the chat button stays.
+  // Hide the chat's greeting pop-up and its orange button: the avatar bubble is the way in now.
   (function hidePrompt() {
     var w = document.querySelector('chat-widget'), r = w && w.shadowRoot;
     if (r) {
       if (!r.getElementById('cgNoPrompt')) {
         var st = document.createElement('style'); st.id = 'cgNoPrompt';
-        st.textContent = '.lc_text-widget--prompt,[class*="lc_text-widget_prompt"]{display:none!important}';
+        st.textContent = '.lc_text-widget--prompt,[class*="lc_text-widget_prompt"],.lc_text-widget--bubble{display:none!important}';
         r.appendChild(st);
       }
     }
