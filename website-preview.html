@@ -607,9 +607,26 @@ fbq('track', 'PageView');
   });
   var open = box.querySelector('.cg-vid-open'), vid = box.querySelector('video'), cap = box.querySelector('.cg-vid-cap');
   var talking = false;
+  var capText = cap.innerHTML;
+  function bringBack() {                         // chat was minimized: put the silent looping bubble back
+    talking = false;
+    vid.loop = true; vid.muted = true; vid.currentTime = 0; vid.play().catch(function () {});
+    cap.innerHTML = capText;
+    box.hidden = false;
+  }
   function goChat() {
-    vid.muted = true; box.hidden = true;
+    vid.pause(); vid.muted = true; box.hidden = true;
     if (window.cgOpenChat) window.cgOpenChat(); else window.location.href = 'sms:+17272708422';
+    var seenOpen = false, tries = 0;
+    var t = setInterval(function () {            // wait for the chat to open, then for it to close
+      var c = window.leadConnector && window.leadConnector.chatWidget;
+      var on = !!(c && c.isActive && c.isActive());
+      if (on) seenOpen = true;
+      else if (seenOpen || ++tries > 60) {
+        clearInterval(t);
+        if (seenOpen && !sessionStorage.getItem('cgVidClosed')) bringBack();
+      }
+    }, 500);
   }
   open.addEventListener('click', function () {
     if (talking) { goChat(); return; }          // second tap = skip to the chat
