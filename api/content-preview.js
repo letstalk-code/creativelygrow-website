@@ -232,6 +232,21 @@ function renderPosts(brand, { token }) {
 </article>`;
   }).join('\n');
 
+  // "One post, three places": the first post shown small, once per place it goes.
+  const first = brand.posts[0];
+  const thumb = first.image
+    ? `<div class="mp-thumb" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 20%,rgba(0,0,0,.78)),url('${e(encodeURI(first.image))}')"><b>${e(first.headline)}</b></div>`
+    : `<div class="mp-thumb mp-thumb-solid"><b>${e(first.headline)}</b></div>`;
+  const places = [
+    ['Facebook', 'On your page, in your followers\' feed.'],
+    ['Instagram', 'On your profile and in the feed.'],
+    ['Google', 'On your Google listing, next to your hours and reviews.'],
+  ].map(([name, where]) => `<div class="mp-place"><span>${name}</span>${thumb}<p>${where}</p></div>`).join('');
+  // A sample month: 4 weeks, a post on Monday, Wednesday and Friday.
+  const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  const month = days.map((d) => `<i class="mp-d">${d}</i>`).join('')
+    + Array.from({ length: 28 }, (_, i) => ([0, 2, 4].includes(i % 7) ? '<i class="mp-on">Post</i>' : '<i></i>')).join('');
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -280,6 +295,28 @@ body{margin:0;background:#f9f8eb;color:#14100c;font-family:Inter,system-ui,sans-
 .mp-solid .mp-foot{background:rgba(0,0,0,.18)}
 .mp-foot b{font:700 13px/1.2 Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .mp-acts{display:flex;justify-content:space-around;padding:10px;border-top:1px solid rgba(20,16,12,.12);font-size:13px;font-weight:600;color:#65676b}
+.mp-sec{max-width:1180px;margin:44px auto 0;padding:0 clamp(16px,3vw,40px)}
+.mp-sec h2{margin:0 0 8px;font:700 clamp(28px,4vw,44px)/.95 Oswald,sans-serif;text-transform:uppercase}
+.mp-sec h2 span{color:#ef7938}
+.mp-lead{margin:0 0 18px;max-width:620px;font-size:16px;line-height:1.5;color:#4e5a4e}
+.mp-places{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:820px}
+.mp-place{background:#fff;border:2px solid #14100c;box-shadow:5px 5px 0 #14100c;padding:10px}
+.mp-place span{display:block;font:700 13px/1 Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.mp-place p{margin:8px 0 0;font-size:13px;line-height:1.4;color:#4e5a4e}
+.mp-thumb{aspect-ratio:1/1;display:flex;align-items:flex-end;padding:10px;background-size:cover;background-position:center;color:#fff}
+.mp-thumb-solid{background:${color};color:${ink};background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.07) 0 10px,transparent 10px 20px)}
+.mp-thumb b{font:700 clamp(13px,1.8vw,20px)/1 Oswald,sans-serif;text-transform:uppercase}
+.mp-month{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:620px}
+.mp-month i{font-style:normal;aspect-ratio:1/1;border:1px solid rgba(20,16,12,.18);background:#fffdf4;display:flex;align-items:center;justify-content:center;font:700 clamp(9px,1.5vw,12px)/1 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.mp-month .mp-d{aspect-ratio:auto;border:0;background:none;padding:2px 0;color:#4e5a4e}
+.mp-month .mp-on{background:${color};color:${ink};border:2px solid #14100c}
+.mp-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:30px}
+.mp-no,.mp-next{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:16px;line-height:1.45}
+.mp-no li::before{content:'✕';display:inline-block;width:26px;font-weight:700;color:#b3401a}
+.mp-next{counter-reset:nx}
+.mp-next li{counter-increment:nx;display:flex;gap:10px}
+.mp-next li::before{content:counter(nx);flex:none;width:26px;height:26px;border-radius:50%;background:#14100c;color:#f9f8eb;font:700 14px/26px Oswald,sans-serif;text-align:center}
+@media (max-width:600px){.mp-places{gap:8px}.mp-place{padding:6px;box-shadow:3px 3px 0 #14100c}.mp-place span{font-size:10px;letter-spacing:.08em}.mp-place p{font-size:11px}.mp-thumb{padding:6px}}
 .mp-plan{max-width:760px;margin:34px auto 0;padding:0 clamp(16px,3vw,40px)}
 .mp-plan ul{list-style:none;margin:0;padding:16px 20px;border:2px solid #14100c;background:#ef7938;box-shadow:6px 6px 0 #14100c;color:#fff;font-size:16px;font-weight:600;line-height:1.45;display:flex;flex-direction:column;gap:6px}
 .mp-plan li::before{content:'✓ '}
@@ -302,6 +339,30 @@ body{margin:0;background:#f9f8eb;color:#14100c;font-family:Inter,system-ui,sans-
 <div class="mp-grid">
 ${cards}
 </div>
+<section class="mp-sec">
+  <h2>One post, <span>three places</span></h2>
+  <p class="mp-lead">Every post goes out on all three, so wherever a customer looks you up, you look open.</p>
+  <div class="mp-places">${places}</div>
+</section>
+<section class="mp-sec">
+  <h2>Your month <span>with us</span></h2>
+  <p class="mp-lead">3 posts a week. About 12 a month. Here is what 4 weeks looks like.</p>
+  <div class="mp-month">${month}</div>
+</section>
+<section class="mp-sec mp-two">
+  <div>
+    <h2>What you <span>don't</span> do</h2>
+    <ul class="mp-no"><li>Write anything</li><li>Design anything</li><li>Remember to post</li></ul>
+  </div>
+  <div>
+    <h2>If you say <span>yes</span></h2>
+    <ol class="mp-next">
+      <li>Start your first month for $199.</li>
+      <li>Connect your Facebook, Instagram and Google once. We text you the link. It takes about 2 minutes.</li>
+      <li>Your first posts go out that week.</li>
+    </ol>
+  </div>
+</section>
 <div class="mp-plan">
   <ul>
     <li>$199 a month. We post 3 times a week for you.</li>

@@ -42,6 +42,13 @@ fbq('track', 'PageView');
   .wp-catch dd { margin:4px 0 0; font-size:16px; line-height:1.5; color:var(--sage); }
   .wp-catch .wp-next { align-self:flex-start; }
 
+  .wp-how { max-width:1100px; margin:0 auto; padding:44px clamp(18px,2.8vw,40px) 8px; }
+  .wp-how h2 { font-family:'Oswald',sans-serif; font-weight:700; text-transform:uppercase; font-size:clamp(30px,4vw,44px); line-height:0.95; color:var(--ink); margin:0 0 20px; }
+  .wp-how ol { list-style:none; counter-reset:how; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; }
+  .wp-how li { counter-increment:how; border:2px solid var(--ink); background:#fffdf4; box-shadow:5px 5px 0 var(--ink); padding:16px 18px 18px; font-size:16px; line-height:1.5; color:var(--sage); }
+  .wp-how li::before { content:counter(how); display:block; font-family:'Oswald',sans-serif; font-weight:700; font-size:34px; line-height:1; color:var(--orange); margin-bottom:8px; }
+  .wp-how li b { display:block; color:var(--ink); font-family:'Oswald',sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; font-size:18px; margin-bottom:4px; }
+
   .wp-form { border-top:2px solid var(--ink); padding-top:18px; display:flex; flex-direction:column; gap:14px; max-width:560px; }
   .wp-progress { display:flex; align-items:center; gap:14px; font-family:'Oswald',sans-serif; font-weight:700; letter-spacing:0.16em; font-size:12px; color:var(--ink); }
   .wp-bars { display:flex; gap:6px; flex:1; }
@@ -261,6 +268,15 @@ fbq('track', 'PageView');
       </div>
     </div>
   </div>
+
+  <section class="wp-how" aria-labelledby="wpHowTitle">
+    <h2 id="wpHowTitle">How it works</h2>
+    <ol>
+      <li><b>See 3 posts free.</b> Tell us your business and we make them while you watch.</li>
+      <li><b>Connect your pages once.</b> Facebook, Instagram and Google. About 2 minutes.</li>
+      <li><b>We post 3 times a week.</b> To all three. You don't write, design or remember anything.</li>
+    </ol>
+  </section>
 
   <section class="wp-catch" aria-labelledby="wpCatchTitle">
     <h2 id="wpCatchTitle">What's the catch?</h2>
@@ -543,6 +559,16 @@ fbq('track', 'PageView');
       else window.location.href = 'sms:+17272708422';
     })();
   };
+  // Hide the chat's greeting pop-up: its message is about the $150 website, not this offer. The chat button stays.
+  (function hidePrompt() {
+    var w = document.querySelector('chat-widget'), r = w && w.shadowRoot;
+    if (r && !r.getElementById('cgNoPrompt')) {
+      var st = document.createElement('style'); st.id = 'cgNoPrompt';
+      st.textContent = '.lc_text-widget--prompt,[class*="lc_text-widget_prompt"]{display:none!important}';
+      r.appendChild(st);
+    }
+    setTimeout(hidePrompt, 500);
+  })();
   if (window.matchMedia('(min-width: 900px)').matches) loadChat();
   document.getElementById('wpAsk').addEventListener('click', function () { openAsk(this); });
   document.getElementById('wpCatchChat').addEventListener('click', function (e) { e.preventDefault(); openAsk(document.getElementById('wpAsk')); });
