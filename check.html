@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Does ChatGPT know your business? · Creatively Grow</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.ico?v=5" sizes="48x48">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--cream:#f9f8eb;--ink:#14100c;--sage:#4e5a4e;--orange:#ef7938;--orange-hover:#d96a2d;--hair:rgba(20,16,12,.18)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:16px;line-height:1.6}
+  .wrap{max-width:680px;margin:0 auto;padding:0 24px}
+  header.wrap{padding:36px 24px 20px;display:flex;align-items:center;gap:14px}
+  header img{width:52px;height:52px;display:block}
+  .eyebrow{font-family:'Oswald',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.22em;font-size:12px;color:var(--orange)}
+  h1{font-family:'Oswald',sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(30px,6vw,46px);line-height:1.05;margin:6px 0 0}
+  h1 mark{background:var(--orange);color:var(--ink);padding:0 8px}
+  .card{border:3px solid var(--ink);background:#fff;padding:24px;margin:22px 0}
+  .card h2{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:22px;margin:0 0 8px}
+  .muted{color:var(--sage);font-size:14px}
+  .spin{display:inline-block;width:16px;height:16px;border:3px solid var(--hair);border-top-color:var(--orange);border-radius:50%;animation:s 0.8s linear infinite;vertical-align:-2px;margin-right:8px}
+  @keyframes s{to{transform:rotate(360deg)}}
+  label{display:block;font-weight:600;font-size:15px;margin:0 0 14px}
+  input[type=text],input[type=email],input[type=tel]{width:100%;margin-top:6px;padding:11px 13px;border:1px solid var(--ink);border-radius:0;background:#fff;font-family:inherit;font-size:15px}
+  input:focus{outline:2px solid var(--orange);border-color:transparent}
+  button{font-family:'Oswald',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:16px;padding:15px 32px;border:3px solid var(--ink);background:var(--orange);color:var(--ink);cursor:pointer}
+  button:hover{background:var(--orange-hover)}
+  button[disabled]{opacity:.5;cursor:default}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  @media(max-width:600px){.row{grid-template-columns:1fr}}
+  .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .hidden{display:none}
+  .err{color:#b3261e;font-size:14px;margin-top:10px}
+  .sample{background:var(--ink);color:var(--cream);font-size:13px;padding:8px 14px;text-align:center}
+  .or{font-size:14px;color:var(--sage);margin-top:16px}
+  .or a{color:var(--ink);font-weight:600}
+  footer{font-size:12px;color:var(--sage);padding:10px 24px 60px;max-width:680px;margin:0 auto}
+</style>
+</head>
+<body>
+<div id="sample" class="sample hidden">SAMPLE RESULT · this is a preview of the page, not a real check</div>
+<header class="wrap">
+  <img src="https://files.leadconnectorhq.com/file/6b10dbe8ab9c968c9c8aedfc/chatgpt-logo.png" alt="ChatGPT">
+  <div><span class="eyebrow">Creatively Grow · Tampa Bay</span></div>
+</header>
+<main class="wrap">
+  <h1>Does ChatGPT know<br><span id="bizname">your business</span><mark>?</mark></h1>
+
+  <!-- Step 0: only shown when the link did not carry a business -->
+  <section id="ask" class="card hidden">
+    <h2>Check your business</h2>
+    <form id="askform">
+      <label>Business name<input type="text" id="a-biz" required maxlength="120"></label>
+      <label>What you do (e.g. lawn care, pool cleaning)<input type="text" id="a-trade" required maxlength="60"></label>
+      <button type="submit">Check now</button>
+    </form>
+  </section>
+
+  <section id="working" class="card hidden">
+    <p style="margin:0"><span class="spin"></span><b>Asking ChatGPT who to call for <span id="w-trade"></span> in Tampa…</b></p>
+    <p class="muted" style="margin:8px 0 0">This takes up to a minute.</p>
+  </section>
+
+  <section id="result" class="card hidden">
+    <h2 id="r-head"></h2>
+    <p id="r-body" style="margin:0"></p>
+  </section>
+
+  <section id="capture" class="card hidden">
+    <h2 id="c-head">Get your listing set up</h2>
+    <p id="c-body" style="margin:0 0 16px">Leave a phone number or an email and we'll set up your listing for you.</p>
+    <form id="leadform">
+      <div class="trap" aria-hidden="true"><label>Company site<input type="text" name="company_site" tabindex="-1" autocomplete="off"></label></div>
+      <div class="row">
+        <label>Mobile number<input type="tel" id="l-phone" autocomplete="tel" maxlength="25"></label>
+        <label>Email<input type="email" id="l-email" autocomplete="email" maxlength="254"></label>
+      </div>
+      <button type="submit" id="l-btn">Set up my listing</button>
+      <div id="l-err" class="err hidden"></div>
+    </form>
+    <p class="or">Prefer to talk it through? <a id="l-mail" href="#">Email Devon</a> and he'll reply himself.</p>
+  </section>
+
+  <section id="done" class="card hidden">
+    <h2>Got it</h2>
+    <p style="margin:0">Devon will reach out personally. If you'd rather not wait, <a id="d-mail" href="#" style="color:var(--ink);font-weight:600">email him now</a>.</p>
+  </section>
+</main>
+<footer>Creatively Grow is not affiliated with OpenAI. ChatGPT is a trademark of OpenAI. ChatGPT's answers change from one ask to the next, so this shows what it said when we asked just now. It is not a promise of how it will answer anyone else.</footer>
+
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var biz = (q.get('b') || '').trim().slice(0,120);
+  var trade = (q.get('t') || '').trim().slice(0,60);
+  var cid = (q.get('c') || '').trim();
+  var demo = q.get('demo'); // named | not_named | unavailable: shows a labelled sample, never a real result
+  var loadedAt = Date.now();
+  var state = {result: 'unavailable'};
+  var $ = function(id){ return document.getElementById(id); };
+  var show = function(id){ $(id).classList.remove('hidden'); };
+  var hide = function(id){ $(id).classList.add('hidden'); };
+  var mailto = 'mailto:devon@mail.creativelygrow-web.com?subject=' + encodeURIComponent('Check my ChatGPT listing') +
+    '&body=' + encodeURIComponent('Yes, please check my listing' + (biz ? ' for ' + biz : '') + '.');
+  $('l-mail').href = mailto; $('d-mail').href = mailto;
+
+  function setName(){ $('bizname').textContent = biz || 'your business'; }
+
+  function render(status){
+    state.result = status;
+    hide('working'); hide('ask');
+    var head = $('r-head'), body = $('r-body');
+    if (status === 'not_named') {
+      head.textContent = "ChatGPT didn't mention you";
+      body.textContent = 'We asked it for the best ' + trade + ' in Tampa, FL, and ' + biz + ' was not in its answer. Claiming and setting up your listing is how you control what it says about you.';
+      $('c-head').textContent = 'Get your listing set up';
+    } else if (status === 'named') {
+      head.textContent = "ChatGPT named you";
+      body.textContent = 'We asked it for the best ' + trade + ' in Tampa, FL, and ' + biz + ' came up. Claiming your listing is how you control what it says and keep it accurate.';
+      $('c-head').textContent = 'Keep it accurate';
+    } else {
+      head.textContent = "We couldn't run the check just now";
+      body.textContent = "That one's on us. Leave your number or email below and Devon will run it by hand and send you what ChatGPT says about " + (biz || 'your business') + '.';
+      $('c-head').textContent = 'Have Devon check it for you';
+    }
+    show('result'); show('capture');
+  }
+
+  function runCheck(){
+    setName();
+    $('w-trade').textContent = trade;
+    hide('ask'); show('working');
+    var ctrl = new AbortController();
+    var t = setTimeout(function(){ ctrl.abort(); }, 70000);
+    fetch('/api/listing-check', {method:'POST', headers:{'Content-Type':'application/json'}, signal: ctrl.signal,
+      body: JSON.stringify({action:'check', business: biz, trade: trade})})
+      .then(function(r){ return r.json(); })
+      .then(function(d){ render(d && d.status ? d.status : 'unavailable'); })
+      .catch(function(){ render('unavailable'); })
+      .then(function(){ clearTimeout(t); });
+  }
+
+  $('askform').addEventListener('submit', function(e){
+    e.preventDefault();
+    biz = $('a-biz').value.trim(); trade = $('a-trade').value.trim().toLowerCase();
+    $('l-mail').href = $('d-mail').href = 'mailto:devon@mail.creativelygrow-web.com?subject=' + encodeURIComponent('Check my ChatGPT listing') + '&body=' + encodeURIComponent('Yes, please check my listing for ' + biz + '.');
+    runCheck();
+  });
+
+  $('leadform').addEventListener('submit', function(e){
+    e.preventDefault();
+    var phone = $('l-phone').value.trim(), email = $('l-email').value.trim(), err = $('l-err'), btn = $('l-btn');
+    err.classList.add('hidden');
+    if (!phone && !email) { err.textContent = 'Add a phone number or an email so Devon can reach you.'; err.classList.remove('hidden'); return; }
+    btn.disabled = true; btn.textContent = 'Sending…';
+    fetch('/api/listing-check', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({action:'lead', business: biz || 'Not given', trade: trade, phone: phone, email: email, result: state.result,
+        company_site: document.querySelector('[name=company_site]').value, fillMs: Date.now() - loadedAt})})
+      .then(function(r){ if (!r.ok) throw new Error('bad'); hide('capture'); show('done'); })
+      .catch(function(){
+        // Failure is never silent: the person always has the email route.
+        btn.disabled = false; btn.textContent = 'Set up my listing';
+        err.innerHTML = "That didn't go through. <a href='" + mailto + "' style='color:inherit;font-weight:600'>Email Devon instead</a>.";
+        err.classList.remove('hidden');
+      });
+  });
+
+  setName();
+  if (demo === 'named' || demo === 'not_named' || demo === 'unavailable') {
+    biz = biz || 'Sample Lawn Care'; trade = trade || 'lawn care'; setName();
+    show('sample');
+    render(demo);
+  } else if (cid) {
+    // Link from the email: the contact id tells us who this is.
+    hide('ask'); show('working'); $('w-trade').textContent = 'your trade';
+    fetch('/api/listing-check', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'lookup', c: cid})})
+      .then(function(r){ if (!r.ok) throw new Error('nf'); return r.json(); })
+      .then(function(d){
+        biz = (d.business || '').trim(); trade = (d.trade || '').trim().toLowerCase();
+        if (!biz || !trade) throw new Error('empty');
+        mailto = 'mailto:devon@mail.creativelygrow-web.com?subject=' + encodeURIComponent('Check my ChatGPT listing') + '&body=' + encodeURIComponent('Yes, please check my listing for ' + biz + '.');
+        $('l-mail').href = $('d-mail').href = mailto;
+        runCheck();
+      })
+      .catch(function(){ hide('working'); show('ask'); });
+  } else if (biz && trade) {
+    runCheck();
+  } else {
+    show('ask');
+  }
+})();
+</script>
+</body>
+</html>
