@@ -23,6 +23,10 @@
       "destination": "/api/website-preview"
     },
     {
+      "source": "/my-posts",
+      "destination": "/api/content-preview"
+    },
+    {
       "source": "/s",
       "destination": "/api/share"
     },
@@ -45,6 +49,9 @@
   ],
   "functions": {
     "api/website-preview.js": {
+      "maxDuration": 120
+    },
+    "api/content-preview.js": {
       "maxDuration": 120
     }
   }
