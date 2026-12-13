@@ -50,6 +50,8 @@
   @keyframes ctIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
   .ct-q { font-family:'Oswald',sans-serif; font-weight:700; text-transform:uppercase; font-size:clamp(30px,4.2vw,52px); line-height:0.95; color:var(--ink); outline:none; }
   .ct-chips { display:flex; flex-wrap:wrap; gap:10px; }
+  /* A legend is not a flex item, so the step's gap skips it. */
+  fieldset.ct-step > legend.ct-q { margin-bottom:18px; }
   .ct-chip { cursor:pointer; background:transparent; color:var(--ink); border:2px solid var(--ink); border-radius:999px; padding:13px 22px; font-family:'Oswald',sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; font-size:16px; transition:background 0.18s ease, color 0.18s ease, transform 0.18s ease; }
   .ct-chip:hover { background:var(--orange); border-color:var(--orange); transform:translateY(-2px); }
   .ct-chip[aria-pressed="true"] { background:var(--ink); color:var(--cream); }
@@ -147,12 +149,12 @@
         <div class="ct-progress" aria-hidden="true"><span id="ctCount">01 / 04</span><div class="ct-bars"><i class="on"></i><i></i><i></i><i></i></div></div>
 
         <fieldset class="ct-step" data-step="0" style="border:0; padding:0; margin:0; min-width:0">
-          <legend class="ct-q" tabindex="-1" style="padding:0">What are we making?</legend>
+          <legend class="ct-q" tabindex="-1" style="padding:0">What do you want help with?</legend>
           <div class="ct-chips" data-key="project">
-            <button type="button" class="ct-chip" aria-pressed="false">Brand film</button>
-            <button type="button" class="ct-chip" aria-pressed="false">Training video</button>
-            <button type="button" class="ct-chip" aria-pressed="false">Reels &amp; content</button>
-            <button type="button" class="ct-chip" aria-pressed="false">Phone &amp; follow-up</button>
+            <button type="button" class="ct-chip" aria-pressed="false">More calls &amp; reviews</button>
+            <button type="button" class="ct-chip" aria-pressed="false">Video &amp; ads</button>
+            <button type="button" class="ct-chip" aria-pressed="false">Website</button>
+            <button type="button" class="ct-chip" aria-pressed="false">Training videos</button>
             <button type="button" class="ct-chip" aria-pressed="false">Not sure yet</button>
           </div>
         </fieldset>
@@ -182,7 +184,7 @@
           </div>
           <div class="ct-field"><label class="ct-label" for="ctEmail">Email</label><input class="ct-input" id="ctEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@yourbusiness.com" maxlength="254"></div>
           <div class="ct-hp" aria-hidden="true"><label>Website<input type="text" id="ctHp" tabindex="-1" autocomplete="off"></label></div>
-          <div class="ct-actions"><button type="submit" class="ct-next" id="ctSend">Roll camera</button><button type="button" class="ct-back">Back</button></div>
+          <div class="ct-actions"><button type="submit" class="ct-next" id="ctSend">Text Me A Plan</button><button type="button" class="ct-back">Back</button></div>
           <p style="font-size:12px; color:var(--sage)">No spam, no endless follow-up. A real reply from a real person.</p>
         </div>
 
@@ -223,7 +225,7 @@
     <div class="ct-tiles">
       <a class="ct-tile" href="sms:+17272708422"><i>Fastest</i><b>Text us</b><small>(727) 270-8422. Say what you need and we&#x27;ll take it from there.</small></a>
       <a class="ct-tile" href="tel:+17272708422"><i>Talk it through</i><b>Call us</b><small>(727) 270-8422. If we miss you, we call back.</small></a>
-      <a class="ct-tile" href="/book"><i>Free, 30 minutes</i><b>Book a strategy call</b><small>Pick a time that works and we&#x27;ll map out your next move.</small></a>
+      <a class="ct-tile" href="/book"><i>After your plan</i><b>Book a quick call</b><small>No sit-down sales pitches. We text you a plan first, and if you want a quick call after, you can book one.</small></a>
     </div>
   </div>
 
@@ -368,7 +370,7 @@
     if (document.getElementById('ctHp').value) { finish(); return; }
     var btn = document.getElementById('ctSend');
     btn.disabled = true;
-    btn.textContent = 'Rolling…';
+    btn.textContent = 'Sending…';
     // The API keeps one "what they need" line, so the chips and note ride in it.
     var trade = [data.project, data.timing, data.note].filter(Boolean).join(' · ');
     fetch('/api/leak-check', {
@@ -380,7 +382,7 @@
       finish();
     }).catch(function () {
       btn.disabled = false;
-      btn.textContent = 'Roll camera';
+      btn.textContent = 'Text Me A Plan';
       errEl.textContent = 'That didn’t go through. Text us at (727) 270-8422 and we’ll pick it up from there.';
     });
   }

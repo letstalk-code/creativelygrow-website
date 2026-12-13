@@ -531,6 +531,7 @@ body.cg-ed .cg-success { padding: 8px 0; }
         color: var(--cream) !important; max-width: none !important;
     }
     body.cg-ed .cg-hero-left > div > p:last-of-type { display: none !important; }
+    body.cg-ed .cg-hero-left > div > span:last-child { color: var(--cream) !important; margin-top: -4px !important; text-align: center; }
     body.cg-ed .cg-hero-left > div > a[href="#contact"] {
         align-self: stretch !important; text-align: center;
         font-size: 16px !important; padding: 15px !important;
