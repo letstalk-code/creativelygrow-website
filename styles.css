@@ -3,12 +3,12 @@
    Colors: Sage #4e5a4e | Cream #f9f8eb | Orange #ef7938
    ========================================= */
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--forest-dark, #0d140d); }
-::-webkit-scrollbar-thumb { background: #ef7938; border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: #d4652a; }
-* { scrollbar-width: thin; scrollbar-color: #ef7938 #0d140d; }
+/* Green scrollbar (site-wide) */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #14100c; }
+::-webkit-scrollbar-thumb { background: #3fb950; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #2ea043; }
+* { scrollbar-width: thin; scrollbar-color: #3fb950 #14100c; }
 
 /* Reset & Base */
 *, *::before, *::after {

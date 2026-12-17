@@ -11,6 +11,14 @@
         // lands on the file directly, and it keeps the gallery code intact.
         location.replace('/s' + location.search + location.hash);
     </script>
+<style>
+/* Green scrollbar (site-wide) */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #14100c; }
+::-webkit-scrollbar-thumb { background: #3fb950; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #2ea043; }
+* { scrollbar-width: thin; scrollbar-color: #3fb950 #14100c; }
+</style>
 </head>
 <body>
     <p>Taking you to your files… <a id="go" href="/s">continue</a></p>
