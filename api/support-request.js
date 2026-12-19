@@ -127,8 +127,8 @@ module.exports = async (req, res) => {
 
     // The client hears back on two channels, each sent on its own.
     const ack = link
-      ? `Hi ${cleanFirst}, Devon here from Creatively Grow. Got your help request and we're on it. See where it stands any time: ${link} You can also reply right here.`
-      : `Hi ${cleanFirst}, Devon here from Creatively Grow. Got your help request and we're on it. You can reply right here.`;
+      ? `Hi ${cleanFirst}, Grace here from Creatively Grow. Got your help request and we're on it. See where it stands any time: ${link} You can also reply right here.`
+      : `Hi ${cleanFirst}, Grace here from Creatively Grow. Got your help request and we're on it. You can reply right here.`;
     await ghl('client SMS', '/conversations/messages', { type: 'SMS', contactId, message: ack });
     await ghl('client email', '/conversations/messages', {
       type: 'Email',
@@ -138,7 +138,7 @@ module.exports = async (req, res) => {
       html: `<p>Hi ${escapeHtml(cleanFirst)},</p><p>We got your help request for ${escapeHtml(cleanBusiness)} and we're on it.</p>`
         + `<p><b>What you sent:</b><br>${escapeHtml(cleanIssue).replace(/\n/g, '<br>')}</p>`
         + (link ? `<p><a href="${link}">See where your request stands</a></p>` : '')
-        + '<p>Reply to this email or text (727) 270-8422 if anything changes.</p><p>Devon<br>Creatively Grow</p>',
+        + '<p>Reply to this email or text (727) 270-8422 if anything changes.</p><p>Grace<br>Creatively Grow</p>',
     });
 
     // Devon's alerts, also sent independently.

@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="editorial.css?v=17">
 <style>
-  /* Help desk: a conversation with Devon, not a form. Colours come from editorial.css tokens. */
+  /* Help desk: a conversation with Grace, not a form. Colours come from editorial.css tokens. */
   .hd-hero { padding:56px clamp(18px,2.8vw,40px) 0; display:flex; flex-direction:column; align-items:center; text-align:center; gap:18px; }
   .hd-eyebrow { font-family:'Oswald',sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:0.22em; font-size:12px; color:var(--orange); }
   .hd-h1 { font-family:'Oswald',sans-serif; font-weight:700; text-transform:uppercase; font-size:clamp(52px,8vw,112px); line-height:0.86; letter-spacing:-0.01em; color:var(--ink); }
@@ -28,7 +28,7 @@
   .hd-stage { margin-top:40px; padding:0 clamp(14px,2.8vw,40px) 64px; background:linear-gradient(var(--cream) 0 140px, var(--orange) 140px); border-bottom:2px solid var(--ink); }
   .hd-chat { max-width:760px; margin:0 auto; background:#fffdf4; border:2px solid var(--ink); box-shadow:10px 10px 0 var(--ink); display:flex; flex-direction:column; }
   .hd-chat-head { display:flex; align-items:center; gap:14px; padding:16px 20px; border-bottom:2px solid var(--ink); }
-  /* Swap the letter for a real photo: <img src="assets/devon.webp" alt=""> inside .hd-avatar. */
+  /* Swap the letter for a real photo: <img src="assets/grace.webp" alt=""> inside .hd-avatar. */
   .hd-avatar { flex-shrink:0; width:48px; height:48px; border-radius:50%; background:var(--orange); border:2px solid var(--ink); display:grid; place-items:center; overflow:hidden; font-family:'Oswald',sans-serif; font-weight:700; font-size:22px; color:var(--ink); }
   .hd-avatar img { width:100%; height:100%; object-fit:cover; }
   .hd-avatar.sm { width:34px; height:34px; font-size:15px; }
@@ -46,7 +46,7 @@
   .hd-typing i:nth-child(2) { animation-delay:0.15s; } .hd-typing i:nth-child(3) { animation-delay:0.3s; }
   @keyframes hdDot { 30% { opacity:1; transform:translateY(-3px); } }
 
-  /* Status card shown inside Devon's message when opened from a private link. */
+  /* Status card shown inside Grace's message when opened from a private link. */
   .hd-steps { list-style:none; margin:12px 0 4px; padding:0; display:grid; grid-template-columns:repeat(4,1fr); gap:5px; white-space:normal; }
   .hd-steps li { border-top:5px solid rgba(20,16,12,0.15); padding-top:8px; font-family:'Oswald',sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; font-size:12px; line-height:1.2; color:var(--sage); }
   .hd-steps li.done { border-top-color:var(--ink); color:var(--ink); }
@@ -106,14 +106,14 @@
   <div class="hd-hero">
     <span class="hd-eyebrow">Client help</span>
     <h1 class="hd-h1">We&#x27;re right <span>here.</span></h1>
-    <p class="hd-sub">Tell Devon what&#x27;s going on. It goes straight to his phone, and you get a private link to follow along.</p>
+    <p class="hd-sub">Tell Grace what&#x27;s going on. It goes straight to our team, and you get a private link to follow along.</p>
   </div>
 
   <div class="hd-stage">
-    <section class="hd-chat" aria-label="Chat with Devon">
+    <section class="hd-chat" aria-label="Chat with Grace">
       <div class="hd-chat-head">
-        <span class="hd-avatar" aria-hidden="true">D</span>
-        <span class="hd-who"><b>Devon &middot; Creatively Grow</b><small>Your messages go straight to my phone</small></span>
+        <span class="hd-avatar" aria-hidden="true">G</span>
+        <span class="hd-who"><b>Grace &middot; Creatively Grow</b><small>Your message goes straight to our team</small></span>
       </div>
       <div class="hd-thread" id="hdThread" role="log" aria-live="polite"></div>
       <div class="hd-reply" id="hdReply"></div>
@@ -152,12 +152,12 @@
   var loadedAt = Date.now(); // the API drops anything sent within 3 seconds of this
   var data = {};
 
-  // What Devon says back for each topic. These carry the quick answers.
+  // What Grace says back for each topic. These carry the quick answers.
   var TOPICS = [
     { label: 'Change something on my site', say: "Easy, you don't have to do it yourself. Tell me what should change and our team makes the edit. New photos? You can text them to (727) 270-8422." },
     { label: 'My site is down or looks wrong', say: "Sorry about that. Let's get it fixed fast. Tell me what you're seeing." },
     { label: "I can't see my leads", say: "Every call, text and form lands in the app we set you up with. Tell me what's happening and I'll sort it out." },
-    { label: 'A billing question', say: "No problem, I handle these myself. What's the question?" },
+    { label: 'A billing question', say: "No problem, I'll get it to the right person. What's the question?" },
     { label: 'Something else', say: "Sure thing. What's going on?" }
   ];
   // What each board stage means to a client, keyed by the stage name in GHL.
@@ -187,13 +187,13 @@
     scrollDown();
   }
 
-  // A message from Devon, after a short "typing" pause. `body` is text or a node.
-  function devon(body, then) {
+  // A message from Grace, after a short "typing" pause. `body` is text or a node.
+  function grace(body, then) {
     var row = el('div', 'hd-row');
-    var av = el('span', 'hd-avatar sm', 'D');
+    var av = el('span', 'hd-avatar sm', 'G');
     av.setAttribute('aria-hidden', 'true');
     var bubble = el('div', 'hd-msg hd-typing');
-    bubble.setAttribute('aria-label', 'Devon is typing');
+    bubble.setAttribute('aria-label', 'Grace is typing');
     bubble.innerHTML = '<i></i><i></i><i></i>';
     row.appendChild(av);
     row.appendChild(bubble);
@@ -274,11 +274,11 @@
 
   // The conversation.
   function start(opening) {
-    devon(opening, function () {
+    grace(opening, function () {
       chips(TOPICS.map(function (t) { return t.label; }), function (label) {
         data.topic = label;
         var topic = TOPICS.filter(function (t) { return t.label === label; })[0];
-        devon(topic.say, askIssue);
+        grace(topic.say, askIssue);
       });
     });
   }
@@ -287,14 +287,14 @@
     ask([{ key: 'issue', label: "What's going on", placeholder: 'Type your message\u2026', area: true, max: 1900 }],
       function (v) { return v.issue.length < 5 ? 'Tell me a little more so I can help.' : ''; },
       function (v) { return v.issue; },
-      function () { devon('Got it. How urgent is this?', askUrgency); });
+      function () { grace('Got it. How urgent is this?', askUrgency); });
   }
 
   function askUrgency() {
     var map = { 'Not urgent': 'not-urgent', 'Soon, please': 'soon', 'Urgent, something is broken': 'urgent' };
     chips(Object.keys(map), function (label) {
       data.urgency = map[label];
-      devon("Thanks. What's your first name and business?", askWho);
+      grace("Thanks. What's your first name and business?", askWho);
     });
   }
 
@@ -305,7 +305,7 @@
     ],
       function (v) { return v.firstName && v.business ? '' : 'Please add both so I know who this is.'; },
       function (v) { return v.firstName + ', ' + v.business; },
-      function () { devon('Nice to hear from you, ' + data.firstName + '. Last thing: your mobile and email, so I can get back to you.', askReach); });
+      function () { grace('Nice to hear from you, ' + data.firstName + '. Last thing: your mobile and email, so I can get back to you.', askReach); });
   }
 
   function askReach() {
@@ -320,7 +320,7 @@
         return '';
       },
       function (v) { return v.phone + '\n' + v.email; },
-      submit, 'Send to Devon \u2192');
+      submit, 'Send \u2192');
   }
 
   function submit() {
@@ -333,25 +333,25 @@
       .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
       .then(function (res) {
         var p = el('span');
-        p.appendChild(document.createTextNode("Got it, " + data.firstName + "! It just landed on my phone, and I texted you a confirmation."));
+        p.appendChild(document.createTextNode("Got it, " + data.firstName + "! It's with our team now, and I texted you a confirmation."));
         if (res.statusUrl) {
           p.appendChild(document.createTextNode('\n\nFollow along here any time: '));
           var a = el('a', '', 'see where your request stands');
           a.href = res.statusUrl;
           p.appendChild(a);
         }
-        devon(p);
+        grace(p);
       })
       .catch(function () {
-        // Nothing was saved, so give them a way that still reaches Devon,
+        // Nothing was saved, so give them a way that still reaches the team,
         // with their message ready to send.
         var p = el('span');
         p.appendChild(document.createTextNode("Hmm, that didn't go through on our end. "));
-        var a = el('a', '', 'Tap here to text it to me');
+        var a = el('a', '', 'Tap here to text it to us');
         a.href = 'sms:+17272708422?&body=' + encodeURIComponent('Help request from ' + data.business + ': ' + data.issue);
         p.appendChild(a);
         p.appendChild(document.createTextNode(' or call (727) 270-8422.'));
-        devon(p);
+        grace(p);
       });
   }
 
@@ -362,7 +362,7 @@
 
   // Opened from a private link (/help?t=...): show the request's status first.
   var token = new URLSearchParams(location.search).get('t');
-  if (!token) { start("Hi! I'm Devon from Creatively Grow. What can I help you with today?"); return; }
+  if (!token) { start("Hi! I'm Grace from Creatively Grow. What can I help you with today?"); return; }
 
   fetch('/api/support-status?t=' + encodeURIComponent(token))
     .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
@@ -382,10 +382,10 @@
         ? 'This request was closed. If you still need help, just tell me below.'
         : (STAGE_SAY[stage.trim().toLowerCase()] || stage)));
       card.appendChild(el('span', 'hd-meta', 'Sent ' + fmt(s.submitted) + (s.updated ? '  \u00b7  Last update ' + fmt(s.updated) : '')));
-      devon(card, function () { start('Need help with anything else?'); });
+      grace(card, function () { start('Need help with anything else?'); });
     })
     .catch(function () {
-      devon("I couldn't find that request. The link may be cut off, so try opening it again from your text, or text me at (727) 270-8422.", function () {
+      grace("I couldn't find that request. The link may be cut off, so try opening it again from your text, or text us at (727) 270-8422.", function () {
         start('Or tell me here what you need help with:');
       });
     });
