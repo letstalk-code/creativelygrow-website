@@ -64,12 +64,13 @@ module.exports = async (req, res) => {
   }
 
   try {
-    // Clients are usually already in the CRM. The upsert matches on phone and
-    // overwrites what it is handed, so only blank fields get filled.
+    // Match on email, not phone: a phone number can belong to someone else's
+    // contact, and the upsert merges on phone. Blank fields get filled, nothing
+    // already on the contact is overwritten.
     let existing = null;
     try {
       const dupResp = await fetch(
-        `${API}/contacts/search/duplicate?locationId=${encodeURIComponent(process.env.GHL_LOCATION_ID)}&number=${encodeURIComponent(cleanPhone)}`,
+        `${API}/contacts/search/duplicate?locationId=${encodeURIComponent(process.env.GHL_LOCATION_ID)}&email=${encodeURIComponent(cleanEmail)}`,
         { headers: ghlHeaders() },
       );
       if (dupResp.ok) existing = (await dupResp.json()).contact || null;
@@ -78,14 +79,25 @@ module.exports = async (req, res) => {
       console.error('duplicate lookup error', dupErr);
     }
 
-    const payload = { locationId: process.env.GHL_LOCATION_ID, phone: cleanPhone };
-    if (!existing || !existing.firstName) payload.firstName = cleanFirst;
-    if (!existing || !existing.companyName) payload.companyName = cleanBusiness;
-    if (!existing || !existing.email) payload.email = cleanEmail;
-    if (!existing || !existing.source) payload.source = 'website-help';
-
-    const upserted = await ghl('contact upsert', '/contacts/upsert', payload);
-    const contactId = upserted && upserted.contact && upserted.contact.id;
+    let contactId = existing && existing.id;
+    if (contactId) {
+      const fill = {};
+      if (!existing.firstName) fill.firstName = cleanFirst;
+      if (!existing.companyName) fill.companyName = cleanBusiness;
+      if (!existing.phone) fill.phone = cleanPhone;
+      if (!existing.source) fill.source = 'website-help';
+      if (Object.keys(fill).length) await ghl('contact fill', `/contacts/${contactId}`, fill, 'PUT');
+    } else {
+      const created = await ghl('contact create', '/contacts/', {
+        locationId: process.env.GHL_LOCATION_ID,
+        firstName: cleanFirst,
+        companyName: cleanBusiness,
+        email: cleanEmail,
+        phone: cleanPhone,
+        source: 'website-help',
+      });
+      contactId = created && created.contact && created.contact.id;
+    }
     if (!contactId) return res.status(502).json({ error: 'could not save request' });
 
     await ghl('tag add', `/contacts/${contactId}/tags`, { tags: ['support-request'] });
