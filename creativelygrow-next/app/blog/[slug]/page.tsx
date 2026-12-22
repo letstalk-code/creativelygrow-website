@@ -16,7 +16,7 @@ export function generateMetadata({ params }: Props): Metadata {
 
     const url = `${SITE}/blog/${post.slug}`;
     return {
-        title: `${post.title} | Creatively Grow`,
+        title: `${post.title} | Creatively Grow`.length > 60 ? post.title : `${post.title} | Creatively Grow`,
         description: post.metaDescription,
         alternates: { canonical: url },
         openGraph: {
