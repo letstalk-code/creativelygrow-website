@@ -2,9 +2,9 @@
   "cleanUrls": true,
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "www.creativelygrow.com" }],
-      "destination": "https://creativelygrow.com/:path*",
+      "destination": "https://creativelygrow.com/$1",
       "permanent": true
     },
     {
