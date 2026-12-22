@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPost, getPostSlugs } from "@/lib/posts";
+import { getPost, getPostSlugs, getRelatedPosts } from "@/lib/posts";
 
 const SITE = "https://creativelygrow.com";
 
@@ -41,6 +41,7 @@ export default function BlogPost({ params }: Props) {
     if (!post) notFound();
 
     const url = `${SITE}/blog/${post.slug}`;
+    const related = getRelatedPosts(post.slug);
 
     const articleSchema = {
         "@context": "https://schema.org",
@@ -131,6 +132,21 @@ export default function BlogPost({ params }: Props) {
                             ))}
                         </dl>
                     </section>
+                </div>
+            )}
+
+            {related.length > 0 && (
+                <div className="cg-frame">
+                    <nav className="cg-related cg-col" aria-label="Keep reading">
+                        <h2>Keep reading</h2>
+                        <ul>
+                            {related.map((r) => (
+                                <li key={r.slug}>
+                                    <a href={`/blog/${r.slug}`}>{r.title}</a>
+                                </li>
+                            ))}
+                        </ul>
+                    </nav>
                 </div>
             )}
 

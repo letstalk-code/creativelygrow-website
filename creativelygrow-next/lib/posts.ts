@@ -62,6 +62,12 @@ function withImageAttrs(html: string) {
     );
 }
 
+/* The page template prints the title as the H1. Most drafts also open with their
+   own "# Title" line; drop it so each post has exactly one H1. */
+function withoutLeadingH1(markdown: string) {
+    return markdown.replace(/^\s*# .*(?:\r?\n|$)/, "");
+}
+
 function readPost(slug: string) {
     const raw = fs.readFileSync(path.join(POSTS_DIR, `${slug}.md`), "utf8");
     const { data, content } = matter(raw);
@@ -88,12 +94,32 @@ export function getAllPosts(): PostMeta[] {
         .sort((a, b) => b.date.localeCompare(a.date));
 }
 
+/** Two posts sharing the most tags, plus the next-older post (the oldest wraps to
+ *  the newest). The wrap guarantees every post is linked from at least one other. */
+export function getRelatedPosts(slug: string): PostMeta[] {
+    const posts = getAllPosts();
+    const index = posts.findIndex((p) => p.slug === slug);
+    if (index === -1 || posts.length < 2) return [];
+
+    const nextOlder = posts[(index + 1) % posts.length];
+    const tags = new Set(posts[index].tags.map((t) => t.toLowerCase()));
+    const shared = (p: PostMeta) =>
+        p.tags.filter((t) => tags.has(t.toLowerCase())).length;
+
+    const closest = posts
+        .filter((p) => p.slug !== slug && p.slug !== nextOlder.slug)
+        .sort((a, b) => shared(b) - shared(a))
+        .slice(0, 2);
+
+    return [...closest, nextOlder];
+}
+
 export function getPost(slug: string): Post | null {
     if (!getPostSlugs().includes(slug)) return null;
     const { data, content } = readPost(slug);
     return {
         ...toMeta(slug, data),
-        html: withImageAttrs(marked.parse(content, { async: false }) as string),
+        html: withImageAttrs(marked.parse(withoutLeadingH1(content), { async: false }) as string),
         readingMinutes: Math.max(1, Math.round(content.split(/\s+/).length / 225)),
     };
 }

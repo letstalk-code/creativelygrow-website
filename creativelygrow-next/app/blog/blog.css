@@ -399,6 +399,36 @@
     line-height: 1.7;
 }
 
+/* ---- Keep reading ---- */
+.cg-related {
+    border-top: var(--rule);
+    padding: 48px 0 64px;
+}
+.cg-related h2 {
+    font-size: 30px;
+    margin-bottom: 20px;
+}
+.cg-related ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.cg-related li {
+    border-top: var(--hairline);
+}
+.cg-related a {
+    display: block;
+    padding: 18px 0;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink);
+    text-decoration: none;
+}
+.cg-related a:hover {
+    color: var(--orange);
+}
+
 /* ---- CTA: a dark band, the system's rhythm device ---- */
 .cg-cta {
     background: var(--ink);
