@@ -8,6 +8,10 @@ window.PORTAL_THEME = {
   // Where the site's own admin area keeps its sign-in for this browser tab, so
   // opening the portal from there skips a second password. null if there is none.
   adminKey: 'cg_studio_key',
+  // Link back to the site's admin area, or null.
+  home: { href: '/studio', label: 'Studio' },
+  // Where to send people who are signed out. null shows the portal's own form.
+  signInAt: null,
   // Show the filter for bulk-imported outreach lists (see PORTAL_LIST_TAGS).
   outreachList: true,
   // Percent offered as an optional line on invoices and estimates. 0 hides it.

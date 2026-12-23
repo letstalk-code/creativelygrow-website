@@ -2,7 +2,7 @@
 // through write(), which only lets these exact endpoints out of the building.
 const BASE = 'https://services.leadconnectorhq.com';
 // The portal can have its own token, so it never depends on the website forms' one.
-const PIT = process.env.PORTAL_GHL_PIT || process.env.GHL_PIT;
+const PIT = process.env.PORTAL_GHL_PIT || process.env.GHL_PIT || process.env.GHL_API_KEY;
 const LOC = process.env.PORTAL_GHL_LOCATION_ID || process.env.GHL_LOCATION_ID;
 const TTL = 60 * 1000;
 const cache = new Map();
@@ -96,6 +96,10 @@ async function all(path, field, cap = 2000) {
   return out;
 }
 
+// Payments a site takes outside GoHighLevel. A site can set this to a function
+// returning rows shaped like GHL transactions, with amounts in dollars.
+let otherPayments = null;
+
 const live = (rows) => rows.filter((r) => r.liveMode !== false);
 
 module.exports = {
@@ -107,7 +111,11 @@ module.exports = {
   invoices: async () => live(await all('/invoices/', 'invoices')),
   invoice: (id) => get(`/invoices/${id}`, alt),
   estimates: async () => live(await all('/invoices/estimate/list', 'estimates')),
-  transactions: async () => live(await all('/payments/transactions', 'data')),
+  addPayments: (fn) => { otherPayments = fn; },
+  transactions: async () => {
+    const [ours, others] = await Promise.all([all('/payments/transactions', 'data'), otherPayments ? otherPayments() : []]);
+    return live([...ours, ...others]);
+  },
   subscriptions: async () => live(await all('/payments/subscriptions', 'data')),
 
   searchContacts: (body) => request('POST', '/contacts/search', { body: { locationId: LOC, ...body } }),

@@ -52,6 +52,8 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .nav a:hover { background: color-mix(in srgb, var(--on-light) 7%, transparent); }
 .nav a[aria-current] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .tools { display: flex; justify-content: flex-end; gap: 8px; }
+.home { display: flex; align-items: center; gap: 4px; padding: 0 16px 0 10px; height: 42px; border-radius: 99px; background: var(--surface); color: var(--on-dark-soft); }
+.home:hover { color: var(--on-dark); background: var(--raised); }
 .voice-slot {
     width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
     border: 1px dashed color-mix(in srgb, var(--on-dark) 25%, transparent); color: color-mix(in srgb, var(--on-dark) 35%, transparent);
@@ -66,7 +68,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .card.span { grid-column: 1 / -1; }
 .card.wide:not(.loading) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 .card h3 { font-size: 14px; font-weight: 400; color: var(--on-dark-soft); }
-.figure { font: 400 36px/1.2 var(--display); margin-top: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.figure { font: 400 36px/1.2 var(--display); margin-top: 6px; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 .figure i, .money i { opacity: .5; font-size: .68em; margin-right: 3px; }
 .figure.wait { opacity: .5; }
 .figure .money { font: inherit; }
@@ -145,7 +147,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 small { font-size: 12.5px; color: var(--on-light-soft); }
 .meta { text-align: right; }
 .meta .chip { margin-bottom: 3px; }
-.money { font: 400 18px/1.2 var(--display); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.money { font: 400 18px/1.2 var(--display); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 .row > .money { text-align: right; }
 .row:hover { background: color-mix(in srgb, var(--on-light) 4%, var(--workspace)); }
 .row[aria-current] { background: var(--shell); color: var(--on-dark); }
@@ -271,6 +273,8 @@ dt { font-size: 12.5px; }
     .item { grid-template-columns: 1fr 1.4fr 36px; }
     .item input:first-child { grid-column: 1 / -1; }
     .app { padding: 14px 14px 24px; }
+    .home { font-size: 0; gap: 0; width: 42px; padding: 0; justify-content: center; }
+    .brand { font-size: 16px; }
     .title { margin: 20px 0 14px; }
     .title h1 { font-size: 38px; }
     .kpis { grid-template-columns: minmax(0, 1fr); }

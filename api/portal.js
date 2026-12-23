@@ -52,7 +52,7 @@ async function login(req, res) {
 const text = (v, max) => String(v || '').slice(0, max);
 const date = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '');
 
-module.exports = async (req, res) => {
+const handler = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (!PASSWORD || !SECRET) return res.status(500).json({ error: 'The portal password is not set up yet.' });
 
@@ -61,8 +61,12 @@ module.exports = async (req, res) => {
 
   try {
     if (action === 'login' && req.method === 'POST') return await login(req, res);
-    if (!authed(req)) return res.status(401).json({ error: 'Sign in to continue.' });
-    if (action === 'logout' && req.method === 'POST') { setCookie(res, '', 0); return res.status(200).json({ ok: true }); }
+    if (!authed(req) && !(handler.trust && handler.trust(req))) return res.status(401).json({ error: 'Sign in to continue.' });
+    if (action === 'logout' && req.method === 'POST') {
+      setCookie(res, '', 0);
+      if (handler.signOut) handler.signOut(res);
+      return res.status(200).json({ ok: true });
+    }
     if (action === 'do' && req.method === 'POST') {
       // Only this site's own page may ask for a change.
       const from = req.headers.origin && new URL(req.headers.origin).host;
@@ -110,3 +114,11 @@ module.exports = async (req, res) => {
     return res.status(500).json({ error: 'Something went wrong loading this.' });
   }
 };
+
+// A site with its own admin sign-in can set these two:
+//   trust(req)   true when that sign-in is valid, so no second password is asked
+//   signOut(res) clears it, so signing out here signs out there
+handler.trust = null;
+handler.signOut = null;
+
+module.exports = handler;

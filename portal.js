@@ -136,6 +136,7 @@ const problem = (e, retry) => el('div', { class: 'empty', role: 'alert' },
 
 // ---------- sign in ----------
 function showLogin() {
+  if (THEME.signInAt) { location.href = THEME.signInAt; return; }
   $('app').hidden = true;
   $('login').hidden = false;
   $('kpis').replaceChildren(); $('list').replaceChildren(); $('detail').replaceChildren();
@@ -646,6 +647,8 @@ $('refresh').addEventListener('click', async () => { await loadKpis(true); loadL
 
 for (const img of document.querySelectorAll('[data-logo]')) img.src = THEME.logo;
 for (const n of document.querySelectorAll('[data-name]')) n.textContent = THEME.name;
+if (THEME.home) $('home').replaceChildren(icon('back'), THEME.home.label); else $('home').hidden = true;
+if (THEME.home) $('home').href = THEME.home.href;
 $('refresh').append(icon('refresh'));
 $('logout').append(icon('out'));
 $('voiceSlot').append(icon('mic'));
