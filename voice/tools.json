@@ -7,7 +7,7 @@
     },
     {
       "name": "get_money",
-      "description": "List open estimates and unpaid invoices with totals, names, amounts and due dates. Use for who owes money, what is overdue, or which quotes are still waiting.",
+      "description": "List open estimates and unpaid invoices with totals, names, amounts and due dates. Use for who owes money, what is overdue, or which quotes are still waiting. One call returns both lists, so never call it twice for the same question.",
       "parameters": {
         "type": "object",
         "properties": {
