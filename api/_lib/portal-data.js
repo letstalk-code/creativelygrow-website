@@ -115,7 +115,7 @@ function eventStatus(e) {
 }
 
 const invoiceNo = (i) => `${i.invoiceNumberPrefix || ''}${i.invoiceNumber || ''}`;
-const estimateNo = (e) => `${e.estimateNumberPrefix || ''}${e.estimateNumber || ''}`;
+const estimateNo = (e) => (e.estimateNumber ? `${e.estimateNumberPrefix || 'EST-'}${e.estimateNumber}` : 'Estimate');
 
 async function allEvents() {
   const calendars = await ghl.calendars();
@@ -126,8 +126,33 @@ async function allEvents() {
   return sets.flat();
 }
 
-async function callsSince(tz) {
-  return ghl.calls(new Date(dayStart(`${recentMonths(tz)[0]}-01`, tz)).toISOString());
+// Newest first. One search for most accounts, more pages only when needed.
+async function leadsSince(gte) {
+  const page = (n) => ghl.searchContacts({
+    page: n, pageLimit: 100, sort: [{ field: 'dateAdded', direction: 'desc' }], filters: [added(gte, null), ...notList],
+  });
+  const first = await page(1);
+  const pages = Math.min(Math.ceil(first.total / 100), 20);
+  const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => page(i + 2)));
+  return [first, ...rest].flatMap((r) => r.contacts);
+}
+
+// GoHighLevel's call history is slow, 2 to 11 seconds. On the quick pass the
+// cards go out without it (null) and the page asks again for the full set.
+async function callsSince(tz, quick) {
+  const calls = ghl.calls(new Date(dayStart(`${recentMonths(tz)[0]}-01`, tz)).toISOString());
+  if (!quick) return calls;
+  calls.catch(() => {});
+  return Promise.race([calls.catch(() => null), new Promise((r) => setTimeout(r, 400, null))]);
+}
+
+function missedCard(calls) {
+  const inbound = (calls || []).filter((c) => c.direction === 'inbound' && within(c.dateAdded, Date.now() - 30 * DAY, Date.now()));
+  const missed = inbound.filter(isMissed);
+  return {
+    label: 'Missed calls, last 30 days', value: missed.length, fill: share(missed.length, inbound.length),
+    note: calls ? `of ${plural(inbound.length, 'incoming call')}` : 'Loading call history', people: [], pending: !calls,
+  };
 }
 
 // Send date to the last successful payment on that invoice. The invoice's own
@@ -148,28 +173,20 @@ function paidTimes(invoices, tx) {
 // ---------- KPI cards ----------
 // metrics: three figures for the wide card. feature: one figure plus a month trend.
 const KPIS = {
-  async leads(tz) {
-    const now = Math.floor(Date.now() / 6e4) * 6e4;
-    const range = (gte, lte, pageLimit = 1) => ghl.searchContacts({
-      page: 1, pageLimit,
-      sort: [{ field: 'dateAdded', direction: 'desc' }],
-      filters: [added(gte, lte), ...notList],
-    });
-    const keys = recentMonths(tz);
-    const starts = keys.map((k) => dayStart(`${k}-01`, tz));
-    const [week, month, calls, ...months] = await Promise.all([
-      range(now - 7 * DAY, now, 6), range(now - 30 * DAY, now, 6), callsSince(tz),
-      ...starts.map((s, i) => range(s, (starts[i + 1] || now + 1) - 1)),
-    ]);
-    const missed = calls.filter((c) => isMissed(c) && within(c.dateAdded, now - 30 * DAY, Date.now()));
-    const inbound = calls.filter((c) => c.direction === 'inbound' && within(c.dateAdded, now - 30 * DAY, Date.now()));
+  async leads(tz, quick) {
+    const now = Date.now();
+    const since = dayStart(`${recentMonths(tz)[0]}-01`, tz);
+    const [rows, calls] = await Promise.all([leadsSince(since), callsSince(tz, quick)]);
+    const week = rows.filter((c) => within(c.dateAdded, now - 7 * DAY, now));
+    const month = rows.filter((c) => within(c.dateAdded, now - 30 * DAY, now));
     return {
+      pending: !calls,
       metrics: [
-        { label: 'New leads this week', value: week.total, fill: share(week.total, month.total), note: `of ${month.total} in the last 30 days`, people: people(week.contacts, personName) },
-        { label: 'New leads, last 30 days', value: month.total, fill: 1, note: LIST_TAGS.length ? 'Imported outreach lists not counted' : 'Added to your account', people: people(month.contacts, personName) },
-        { label: 'Missed calls, last 30 days', value: missed.length, fill: share(missed.length, inbound.length), note: `of ${plural(inbound.length, 'incoming call')}`, people: [] },
+        { label: 'New leads this week', value: week.length, fill: share(week.length, month.length), note: `of ${month.length} in the last 30 days`, people: people(week, personName) },
+        { label: 'New leads, last 30 days', value: month.length, fill: month.length ? 1 : 0, note: LIST_TAGS.length ? 'Imported outreach lists not counted' : 'Added to your account', people: people(month, personName) },
+        missedCard(calls),
       ],
-      feature: { label: 'New leads this month', value: months[3].total, months: keys.map((k, i) => ({ label: monthName(k), value: months[i].total })) },
+      feature: monthFeature('New leads this month', byMonth(rows, (c) => c.dateAdded, () => 1, tz)),
     };
   },
 
@@ -244,25 +261,23 @@ const KPIS = {
     };
   },
 
-  async messages(tz) {
-    const now = Date.now();
+  async messages(tz, quick) {
     const [all, unread, waiting, calls] = await Promise.all([
       ghl.conversations({ limit: 1 }),
       ghl.conversations({ limit: 6, status: 'unread' }),
       ghl.conversations({ limit: 6, lastMessageDirection: 'inbound' }),
-      callsSince(tz),
+      callsSince(tz, quick),
     ]);
     const name = (c) => c.fullName || c.contactName;
-    const inbound = calls.filter((c) => c.direction === 'inbound');
-    const recent = inbound.filter((c) => within(c.dateAdded, now - 30 * DAY, now));
-    const missed = recent.filter(isMissed);
+    const inbound = (calls || []).filter((c) => c.direction === 'inbound');
     return {
+      pending: !calls,
       metrics: [
         { label: 'Unread conversations', value: unread.total, fill: share(unread.total, all.total), note: `of ${all.total}`, people: people(unread.conversations, name) },
         { label: 'They wrote last', value: waiting.total, fill: share(waiting.total, all.total), note: 'May be waiting on a reply', people: people(waiting.conversations, name) },
-        { label: 'Missed calls, last 30 days', value: missed.length, fill: share(missed.length, recent.length), note: `of ${plural(recent.length, 'incoming call')}`, people: [] },
+        missedCard(calls),
       ],
-      feature: monthFeature('Incoming calls this month', byMonth(inbound, (c) => c.dateAdded, () => 1, tz)),
+      feature: { ...monthFeature('Incoming calls this month', byMonth(inbound, (c) => c.dateAdded, () => 1, tz)), pending: !calls },
     };
   },
 };
@@ -505,6 +520,6 @@ const DETAIL = {
 module.exports = {
   TABS: Object.keys(KPIS),
   zone, list,
-  kpis: (tab, tz) => KPIS[tab](tz),
+  kpis: (tab, tz, quick) => KPIS[tab](tz, quick),
   detail: (tab, id) => DETAIL[tab](id),
 };

@@ -15,7 +15,7 @@ const TABS = {
     label: 'Estimates', one: 'estimate', create: 'estimate', search: 'Search name or estimate number',
     statuses: [['', 'All'], ['draft', 'Draft'], ['sent', 'Open'], ['accepted', 'Accepted'], ['declined', 'Declined']],
     actions: ['followup', 'book', 'invoice'],
-    empty: 'No estimates yet. Ones you create in GoHighLevel show up here.',
+    empty: 'No estimates yet. Create one and it shows up here.',
   },
   invoices: {
     label: 'Invoices', one: 'invoice', create: 'invoice', search: 'Search name or invoice number',
@@ -46,10 +46,10 @@ const TABS = {
 if (!THEME.outreachList) TABS.leads.statuses = TABS.leads.statuses.filter(([k]) => k !== 'list');
 
 const ACTIONS = {
-  followup: { label: 'Send follow-up', icon: 'send', ask: 'Send this follow-up?', effect: 'This texts or emails a real person.', message: true },
-  book: { label: 'Book call', icon: 'calendar', ask: 'Book this call?', effect: 'This adds the call to your calendar and sends them a confirmation.' },
-  estimate: { label: 'Create estimate', icon: 'doc', ask: 'Create this estimate?', effect: 'This can email or text the estimate to them.' },
-  invoice: { label: 'Create invoice', icon: 'doc', ask: 'Create this invoice?', effect: 'This bills a real person.' },
+  followup: { label: 'Send follow-up', icon: 'send' },
+  book: { label: 'Book call', icon: 'calendar' },
+  estimate: { label: 'Create estimate', icon: 'doc' },
+  invoice: { label: 'Create invoice', icon: 'doc' },
 };
 
 const ICONS = {
@@ -106,6 +106,7 @@ const face = (name) => el('span', { class: 'face', title: name, 'aria-hidden': '
 const chip = (status) => status && el('span', { class: 'chip', 'data-s': status }, status[0].toUpperCase() + status.slice(1));
 
 function figure(m) {
+  if (m.pending) return el('p', { class: 'figure wait', 'aria-label': 'Loading' }, '…');
   if (m.value === null) return el('p', { class: 'figure' }, 'None yet');
   if (m.format === 'money') return el('p', { class: 'figure' }, money(m.value));
   if (m.format === 'days') {
@@ -211,16 +212,28 @@ function openTab() {
 }
 
 // ---------- KPI cards ----------
+let kpiTurn = 0;
 async function loadKpis(fresh) {
   const tab = state.tab;
+  const mine = ++kpiTurn;
   $('kpis').replaceChildren(el('div', { class: 'card wide loading' }), el('div', { class: 'card loading' }));
   let k;
-  try { k = await api('kpis', { tab, ...(fresh ? { fresh: 1 } : {}) }); } catch (e) {
-    if (tab === state.tab && e.message !== 'signed out') $('kpis').replaceChildren(el('div', { class: 'card span' }, problem(e, () => loadKpis())));
+  try { k = await api('kpis', { tab, quick: 1, ...(fresh ? { fresh: 1 } : {}) }); } catch (e) {
+    if (mine === kpiTurn && e.message !== 'signed out') $('kpis').replaceChildren(el('div', { class: 'card span' }, problem(e, () => loadKpis())));
     return;
   }
-  if (tab !== state.tab) return;
+  if (mine !== kpiTurn) return;
+  drawKpis(k);
+  if (!k.pending) return;
+  // Second pass for the slow call history. If it fails the rest still stands.
+  try { k = await api('kpis', { tab }); } catch (e) {
+    if (mine !== kpiTurn || e.message === 'signed out') return;
+    for (const m of [...k.metrics, k.feature]) if (m.pending) Object.assign(m, { pending: false, value: null, note: 'Call history did not load' });
+  }
+  if (mine === kpiTurn) drawKpis(k);
+}
 
+function drawKpis(k) {
   const top = Math.max(...k.feature.months.map((m) => m.value), 0);
   const short = (n) => (k.feature.format === 'money'
     ? '$' + (n >= 10000 ? (n / 1000).toFixed(1) + 'k' : Math.round(n).toLocaleString('en-US')) : n.toLocaleString('en-US'));
@@ -417,31 +430,211 @@ function drawDetail(d) {
 }
 
 // ---------- approval gate ----------
-// Every action that texts, emails or bills someone goes through here. In this
-// version nothing is wired behind it: the final button stays off, and the
-// server refuses anything but reads.
-function confirmAction(name, c) {
-  const a = ACTIONS[name];
-  const close = () => $('modal').close();
-  const reach = c && [phone(c.phone), c.email].filter(Boolean).join(', ');
+// Fill in, review exactly what will happen, then confirm. Nothing is sent
+// before the confirm button on the review step.
+const pad = (n) => String(n).padStart(2, '0');
+const inDays = (n) => { const d = new Date(Date.now() + n * 864e5); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const field = (label, input, hint) => el('label', { class: 'f' }, el('span', null, label), input, hint && el('small', null, hint));
+const lines = (pairs) => el('dl', { class: 'review' }, pairs.filter((p) => p && p[1]).map(([k, v]) => el('div', null, el('dt', null, k), el('dd', null, v))));
+const longDay = (v) => new Date(`${v}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+function modal(title, ...kids) {
   $('modal').replaceChildren(...[
-    el('button', { class: 'icon', type: 'button', 'aria-label': 'Close', onclick: close }, icon('close')),
-    el('h2', { id: 'modalTitle' }, a.ask),
-    el('p', null, a.effect),
-    el('dl', { class: 'facts' },
-      el('div', null, el('dt', null, 'Who'), el('dd', null, c ? phone(c.name) : 'You choose the customer here')),
-      reach && el('div', null, el('dt', null, 'Reaches them at'), el('dd', null, reach))),
-    c && c.dnd && el('p', { class: 'warn' }, 'Marked do not contact.'),
-    a.message && el('label', { class: 'message' }, 'Message', el('textarea', { rows: 4, placeholder: 'Write what you want to say' })),
-    el('p', { class: 'off' }, 'This is a preview. Actions are turned off, so nothing will be sent.'),
-    el('div', { class: 'acts' },
-      el('button', { class: 'btn', type: 'button', onclick: close }, 'Cancel'),
-      el('button', { class: 'btn accent', type: 'button', disabled: true }, a.label)),
-  ].filter(Boolean));
+    el('button', { class: 'icon', type: 'button', 'aria-label': 'Close', onclick: () => $('modal').close() }, icon('close')),
+    el('h2', { id: 'modalTitle' }, title), ...kids].flat().filter(Boolean));
   $('modal').setAttribute('aria-labelledby', 'modalTitle');
-  $('modal').showModal();
+  if (!$('modal').open) $('modal').showModal();
+  $('modal').scrollTop = 0;
 }
-$('modal').addEventListener('click', (e) => { if (e.target === $('modal')) $('modal').close(); });
+
+async function confirmAction(name, c) {
+  if (!c || !c.id) return pickPerson(name);
+  return FORMS[name](c);
+}
+
+// Search the CRM for who this is about, when no record is open.
+function pickPerson(name) {
+  let wait; let mine = 0;
+  const found = el('div', { class: 'found' });
+  const input = el('input', { type: 'search', placeholder: 'Name, phone or email', autocomplete: 'off' });
+  const look = async () => {
+    const at = ++mine;
+    try {
+      const r = await api('list', { tab: 'leads', q: input.value.trim() });
+      if (at !== mine) return;
+      found.replaceChildren(...r.rows.slice(0, 8).map((p) => el('button', {
+        type: 'button',
+        onclick: async () => {
+          found.replaceChildren(el('p', null, 'Opening…'));
+          try { FORMS[name]((await api('detail', { tab: 'leads', id: p.id })).contact); } catch (e) { found.replaceChildren(problem(e, look)); }
+        },
+      }, el('strong', null, phone(p.title)), el('small', null, phone(p.sub)))));
+      if (!r.rows.length) found.replaceChildren(el('p', null, 'No one matches. New people are added in GoHighLevel first.'));
+    } catch (e) { if (at === mine && e.message !== 'signed out') found.replaceChildren(problem(e, look)); }
+  };
+  input.addEventListener('input', () => { clearTimeout(wait); wait = setTimeout(look, 300); });
+  modal(`${ACTIONS[name].label} for who?`, input, found);
+  input.focus();
+  look();
+}
+
+// form: the fields. read(): returns { input, review, button, title } or throws
+// an Error with what to fix.
+function compose(name, c, title, form, read) {
+  const error = el('p', { class: 'warn', role: 'alert', hidden: true });
+  const box = el('form', { class: 'compose', novalidate: true }, form, error, el('div', { class: 'acts' },
+    el('button', { class: 'btn', type: 'button', onclick: () => $('modal').close() }, 'Cancel'),
+    el('button', { class: 'btn accent', type: 'submit' }, 'Review')));
+  const show = () => modal(title, el('p', { class: 'for' }, 'For ', el('strong', null, phone(c.name))),
+    c.dnd && el('p', { class: 'warn' }, 'Marked do not contact. Messages to them will be refused.'), box);
+  box.addEventListener('submit', (e) => {
+    e.preventDefault();
+    try { error.hidden = true; review(name, read(), show); } catch (err) { error.textContent = err.message; error.hidden = false; }
+  });
+  show();
+}
+
+function review(name, r, back) {
+  const key = crypto.randomUUID();
+  const error = el('p', { class: 'warn', role: 'alert', hidden: true });
+  const go = el('button', { class: 'btn accent', type: 'button' }, r.button);
+  const edit = el('button', { class: 'btn', type: 'button', onclick: back }, 'Go back');
+  go.addEventListener('click', async () => {
+    go.disabled = true; edit.disabled = true; go.textContent = 'Working…';
+    try {
+      const out = await api('do', {}, { name, key, input: r.input });
+      finished(out);
+    } catch (e) {
+      if (e.message === 'signed out') return;
+      error.textContent = e.message; error.hidden = false;
+      go.textContent = r.button; edit.disabled = false;
+      // Stay off: going back and reviewing again is a deliberate second try.
+    }
+  });
+  modal(r.title, r.review, r.effect && el('p', { class: 'off' }, r.effect), error, el('div', { class: 'acts' }, edit, go));
+}
+
+function finished(out) {
+  modal(out.warning ? 'Saved, not sent' : 'Done', el('p', { class: out.warning ? 'warn' : null }, out.message.replace(/\+1\d{10}/g, phone)), el('div', { class: 'acts' },
+    out.tab && out.tab !== state.tab && el('button', { class: 'btn', type: 'button', onclick: () => { $('modal').close(); location.hash = `#${out.tab}`; } }, `Open ${TABS[out.tab].label.toLowerCase()}`),
+    el('button', { class: 'btn accent', type: 'button', onclick: () => $('modal').close() }, 'Close')));
+  loadKpis(); loadList();
+}
+
+const pick = (name, options, value) => el('div', { class: 'pick' }, options.map(([v, label, off]) => el('label', null,
+  el('input', { type: 'radio', name, value: v, checked: v === value, disabled: Boolean(off) }), el('span', null, label))));
+const picked = (node) => (node.querySelector('input:checked') || {}).value;
+
+const FORMS = {
+  followup(c) {
+    const how = pick('how', [['sms', 'Text', !c.phone], ['email', 'Email', !c.email]], c.phone ? 'sms' : 'email');
+    const subject = field('Subject', el('input', { type: 'text', maxlength: 200 }));
+    const body = el('textarea', { rows: 5, maxlength: 10000, placeholder: 'Write what you want to say' });
+    const sync = () => { subject.hidden = picked(how) !== 'email'; };
+    how.addEventListener('change', sync); sync();
+    if (!c.phone && !c.email) return modal('Send follow-up', el('p', null, `${phone(c.name)} has no phone number or email saved, so there is no way to reach them from here.`));
+    compose('followup', c, 'Send follow-up', [how, subject, field('Message', body)], () => {
+      const channel = picked(how); const message = body.value.trim(); const sub = subject.querySelector('input').value.trim();
+      if (!message) throw new Error('Write a message first.');
+      if (channel === 'email' && !sub) throw new Error('Add a subject line.');
+      if (channel === 'sms' && message.length > 1200) throw new Error('Texts can be up to 1,200 characters.');
+      return {
+        title: channel === 'sms' ? 'Send this text?' : 'Send this email?', button: channel === 'sms' ? 'Send text' : 'Send email',
+        input: { contactId: c.id, channel, subject: sub, message },
+        review: [lines([['To', phone(c.name)], [channel === 'sms' ? 'Phone' : 'Email', channel === 'sms' ? phone(c.phone) : c.email], channel === 'email' && ['Subject', sub]]), el('blockquote', null, message)],
+        effect: 'This goes out right away and can\'t be taken back.',
+      };
+    });
+  },
+
+  async book(c) {
+    modal('Book call', el('p', null, 'Checking your open times…'));
+    let cals;
+    try { cals = await api('calendars'); } catch (e) { if (e.message !== 'signed out') modal('Book call', problem(e, () => FORMS.book(c))); return; }
+    if (!$('modal').open) return;
+    if (!cals.length) { modal('Book call', el('p', null, 'None of your calendars have an opening in the next two weeks.')); return; }
+    const cal = el('select', null, cals.map((x) => el('option', { value: x.id }, x.name)));
+    const date = el('select'); const time_ = el('select');
+    const now = () => cals.find((x) => x.id === cal.value);
+    const label = (s) => when(s, { weekday: 'long', month: 'short', day: 'numeric' });
+    const times = () => time_.replaceChildren(...now().slots.filter((s) => label(s) === date.value).map((s) => el('option', { value: s }, time(s))));
+    const days = () => { date.replaceChildren(...[...new Set(now().slots.map(label))].map((d) => el('option', { value: d }, d))); times(); };
+    cal.addEventListener('change', days); date.addEventListener('change', times); days();
+    compose('book', c, 'Book call', [field('Calendar', cal), el('div', { class: 'two' }, field('Day', date), field('Time', time_))], () => ({
+      title: 'Book this call?', button: 'Book call',
+      input: { contactId: c.id, calendarId: cal.value, startTime: time_.value },
+      review: lines([['With', phone(c.name)], ['Calendar', now().name], ['When', `${label(time_.value)}, ${time(time_.value)}`], ['Reaches them at', [phone(c.phone), c.email].filter(Boolean).join(', ')]]),
+      effect: 'They get your calendar\'s usual confirmation and reminders.',
+    }));
+  },
+
+  invoice: (c) => bill(c, 'invoice'),
+  estimate: (c) => bill(c, 'estimate'),
+};
+
+function bill(c, kind) {
+  const isInvoice = kind === 'invoice';
+  const title = el('input', { type: 'text', maxlength: 40, placeholder: isInvoice ? 'Website edits' : 'New website' });
+  const rows = el('div', { class: 'items' });
+  const total = el('p', { class: 'sum' });
+  const fee = el('input', { type: 'checkbox' });
+  const items = () => [...rows.children].map((r) => {
+    const [n, q, a] = r.querySelectorAll('input');
+    return { name: n.value.trim(), qty: Number(q.value), amount: Number(a.value) };
+  });
+  const sums = () => {
+    const sub = items().reduce((n, i) => n + (i.qty * i.amount || 0), 0);
+    const extra = fee.checked ? Math.round(sub * THEME.processingFee) / 100 : 0;
+    return { sub, extra, total: sub + extra };
+  };
+  const tally = () => total.replaceChildren('Total ', money(sums().total));
+  const add = () => {
+    const r = el('div', { class: 'item' },
+      el('input', { type: 'text', maxlength: 100, placeholder: 'What it is for', 'aria-label': 'Item name' }),
+      el('input', { type: 'number', min: 1, max: 999, step: 1, value: 1, 'aria-label': 'Quantity' }),
+      el('input', { type: 'number', min: 0.01, step: 0.01, placeholder: '0.00', 'aria-label': 'Price each' }),
+      el('button', { type: 'button', class: 'icon', 'aria-label': 'Remove item', onclick: () => { if (rows.children.length > 1) r.remove(); tally(); } }, icon('close')));
+    rows.append(r);
+  };
+  add(); rows.addEventListener('input', tally); fee.addEventListener('change', tally); tally();
+  const date = el('input', { type: 'date', min: inDays(0), value: inDays(isInvoice ? 7 : 30) });
+  const terms = el('textarea', { rows: 2, maxlength: 2000 });
+  const how = pick('how', [['draft', 'Save draft'], ['email', 'Email it', !c.email], ['sms', 'Text it', !c.phone], ['sms_and_email', 'Both', !c.email || !c.phone]], 'draft');
+
+  compose(kind, c, isInvoice ? 'Create invoice' : 'Create estimate', [
+    field('Title', title),
+    el('div', { class: 'f' }, el('span', null, 'Items (name, quantity, price each)'), rows,
+      el('button', { type: 'button', class: 'btn small', onclick: add }, 'Add another item')),
+    THEME.processingFee && el('label', { class: 'check' }, fee, ` Add the ${THEME.processingFee}% processing fee`),
+    total,
+    field(isInvoice ? 'Due date' : 'Good until', date),
+    field('Notes and terms (optional)', terms),
+    el('div', { class: 'f' }, el('span', null, 'What to do with it'), how),
+  ], () => {
+    const list = items(); const t = sums(); const deliver = picked(how);
+    if (!title.value.trim()) throw new Error('Add a title.');
+    list.forEach((i) => {
+      if (!i.name) throw new Error('Every item needs a name.');
+      if (!Number.isInteger(i.qty) || i.qty < 1) throw new Error(`Check the quantity for ${i.name}.`);
+      if (!(i.amount > 0)) throw new Error(`Add a price for ${i.name}.`);
+    });
+    if (!date.value || date.value < inDays(0)) throw new Error(isInvoice ? 'The due date has to be today or later.' : 'The date has to be today or later.');
+    const to = { draft: 'Nobody yet, saved as a draft', email: c.email, sms: phone(c.phone), sms_and_email: `${phone(c.phone)} and ${c.email}` }[deliver];
+    const verb = deliver === 'draft' ? 'Save draft' : `Send ${kind}`;
+    return {
+      title: deliver === 'draft' ? `Save this ${kind}?` : `Send this ${kind}?`, button: `${verb}, $${cash(t.total)}`,
+      input: { contactId: c.id, title: title.value, items: list, fee: fee.checked ? THEME.processingFee : 0, date: date.value, terms: terms.value, deliver },
+      review: [lines([[isInvoice ? 'Billing' : 'For', phone(c.name)], ['Goes to', to], ['Title', title.value.trim()], [isInvoice ? 'Due' : 'Good until', longDay(date.value)]]),
+        el('ul', { class: 'lines' }, list.map((i) => el('li', null, el('span', null, i.qty > 1 ? `${i.name} (${i.qty} at $${cash(i.amount)})` : i.name), money(i.qty * i.amount))),
+          t.extra > 0 && el('li', null, el('span', null, `Processing fee (${THEME.processingFee}%)`), money(t.extra)),
+          el('li', { class: 'total' }, el('span', null, 'Total'), money(t.total))),
+        terms.value.trim() && el('blockquote', null, terms.value.trim())],
+      effect: deliver === 'draft' ? 'You can send it later from GoHighLevel.' : isInvoice ? 'They get a link to pay right away.' : 'They get a link to view and accept it.',
+    };
+  });
+}
+
+$('modal').addEventListener('click', (e) => { if (e.target === $('modal') && !$('modal').querySelector('.compose')) $('modal').close(); });
 
 // ---------- wiring ----------
 let typing;

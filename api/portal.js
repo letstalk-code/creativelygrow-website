@@ -1,8 +1,9 @@
-// Creatively Grow portal API: a branded, read-only window onto GoHighLevel.
+// Creatively Grow portal API: a branded window onto GoHighLevel.
 // Everything except login needs the signed session cookie.
 const crypto = require('crypto');
 const ghl = require('./_lib/ghl');
 const data = require('./_lib/portal-data');
+const actions = require('./_lib/portal-actions');
 
 const PASSWORD = process.env.PORTAL_PASSWORD || process.env.STUDIO_PASSWORD; // Studio's password unless the portal has its own
 const SECRET = process.env.PORTAL_SESSION_SECRET;
@@ -62,7 +63,17 @@ module.exports = async (req, res) => {
     if (action === 'login' && req.method === 'POST') return await login(req, res);
     if (!authed(req)) return res.status(401).json({ error: 'Sign in to continue.' });
     if (action === 'logout' && req.method === 'POST') { setCookie(res, '', 0); return res.status(200).json({ ok: true }); }
-    if (req.method !== 'GET') return res.status(405).json({ error: 'This version is read-only.' });
+    if (action === 'do' && req.method === 'POST') {
+      // Only this site's own page may ask for a change.
+      const from = req.headers.origin && new URL(req.headers.origin).host;
+      if (from !== req.headers.host || !/^application\/json/.test(req.headers['content-type'] || '')) {
+        return res.status(403).json({ error: 'That request did not come from this page.' });
+      }
+      const b = req.body || {};
+      return res.status(200).json(await actions.run(text(b.name, 20), b.input, b.key));
+    }
+    if (req.method !== 'GET') return res.status(405).json({ error: 'Not allowed.' });
+    if (action === 'calendars') return res.status(200).json(await actions.calendars());
 
     if (q.fresh === '1') ghl.clear();
 
@@ -74,7 +85,7 @@ module.exports = async (req, res) => {
     const tab = text(q.tab, 20);
     if (!data.TABS.includes(tab)) return res.status(400).json({ error: 'Unknown section.' });
 
-    if (action === 'kpis') return res.status(200).json(await data.kpis(tab, await data.zone()));
+    if (action === 'kpis') return res.status(200).json(await data.kpis(tab, await data.zone(), q.quick === '1'));
 
     if (action === 'list') {
       return res.status(200).json(await data.list(tab, {
@@ -93,6 +104,7 @@ module.exports = async (req, res) => {
 
     return res.status(400).json({ error: 'Unknown request.' });
   } catch (e) {
+    if (e instanceof actions.ActionError) return res.status(400).json({ error: e.message });
     if (e instanceof ghl.GhlError) return res.status(502).json({ error: e.message });
     console.error('portal', e);
     return res.status(500).json({ error: 'Something went wrong loading this.' });

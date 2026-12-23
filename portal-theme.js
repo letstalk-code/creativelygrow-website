@@ -10,6 +10,8 @@ window.PORTAL_THEME = {
   adminKey: 'cg_studio_key',
   // Show the filter for bulk-imported outreach lists (see PORTAL_LIST_TAGS).
   outreachList: true,
+  // Percent offered as an optional line on invoices and estimates. 0 hides it.
+  processingFee: 4,
 
   fonts: {
     href: 'https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Inter:wght@400;500;600&display=swap',

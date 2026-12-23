@@ -1,18 +1,22 @@
-// Read-only GoHighLevel client for the portal.
-// Only GET requests and the one POST search endpoint are allowed out of here,
-// so nothing in the portal can text, email or bill anyone yet.
+// GoHighLevel client for the portal. Reads go through request(). Writes go
+// through write(), which only lets these exact endpoints out of the building.
 const BASE = 'https://services.leadconnectorhq.com';
 // The portal can have its own token, so it never depends on the website forms' one.
 const PIT = process.env.PORTAL_GHL_PIT || process.env.GHL_PIT;
 const LOC = process.env.PORTAL_GHL_LOCATION_ID || process.env.GHL_LOCATION_ID;
 const TTL = 60 * 1000;
 const cache = new Map();
+const WRITES = [
+  /^\/conversations\/messages$/, /^\/calendars\/events\/appointments$/,
+  /^\/invoices\/$/, /^\/invoices\/[0-9a-f]{24}\/send$/,
+  /^\/invoices\/estimate$/, /^\/invoices\/estimate\/[0-9a-f]{24}\/send$/,
+];
 
 class GhlError extends Error {}
 
-async function request(method, path, { params, body, version = '2021-07-28' } = {}) {
+async function request(method, path, { params, body, version = '2021-07-28', fresh } = {}) {
   if (method !== 'GET' && !(method === 'POST' && path === '/contacts/search')) {
-    throw new Error(`Blocked: the portal is read-only (${method} ${path})`);
+    throw new Error(`Blocked: not a read (${method} ${path})`);
   }
   if (!PIT || !LOC) throw new GhlError('The GoHighLevel token or location is not set.');
 
@@ -22,17 +26,23 @@ async function request(method, path, { params, body, version = '2021-07-28' } = 
   }
   const key = url.href + (body ? JSON.stringify(body) : '');
   const hit = cache.get(key);
-  if (hit && hit.until > Date.now()) return hit.value;
+  if (!fresh && hit && hit.until > Date.now()) return hit.value;
 
   // The promise is cached, so parallel callers share one request.
-  const value = send(method, url, body, version);
+  const value = send(method, url, body, version, true);
   cache.set(key, { until: Date.now() + TTL, value });
   value.catch(() => cache.delete(key));
   if (cache.size > 300) cache.delete(cache.keys().next().value);
   return value;
 }
 
-async function send(method, url, body, version) {
+async function write(method, path, body, version = '2021-07-28') {
+  if (method !== 'POST' || !WRITES.some((r) => r.test(path))) throw new Error(`Blocked write: ${method} ${path}`);
+  if (!PIT || !LOC) throw new GhlError('The GoHighLevel token or location is not set.');
+  return send(method, new URL(BASE + path), body, version, false);
+}
+
+async function send(method, url, body, version, isRead) {
   for (let attempt = 0; ; attempt++) {
     let res;
     try {
@@ -48,8 +58,14 @@ async function send(method, url, body, version) {
         signal: AbortSignal.timeout(15000),
       });
     } catch (e) {
-      // A dropped connection is worth one more try; a timeout has waited enough.
-      if (attempt === 0 && e.name !== 'TimeoutError') continue;
+      // A dropped read is worth two more tries. A write may have gone through, so
+      // it is never repeated on its own.
+      console.error('GHL dropped', url.pathname, e.name, (e.cause && (e.cause.code || e.cause.message)) || e.message);
+      if (!isRead) throw new GhlError('GoHighLevel did not answer, so this may or may not have gone through. Check there before trying again.');
+      if (attempt < 2 && e.name !== 'TimeoutError') {
+        await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
+        continue;
+      }
       throw new GhlError('GoHighLevel did not respond.');
     }
     if (res.ok) return res.json();
@@ -57,7 +73,8 @@ async function send(method, url, body, version) {
       await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
       continue;
     }
-    console.error('GHL', res.status, url.pathname, (await res.text()).slice(0, 300));
+    const why = (await res.text()).slice(0, 300);
+    console.error('GHL', res.status, url.pathname, why);
     if (res.status === 401 || res.status === 403) {
       throw new GhlError('GoHighLevel refused the request. The token may be missing a permission.');
     }
@@ -65,7 +82,7 @@ async function send(method, url, body, version) {
   }
 }
 
-const get = (path, params, version) => request('GET', path, { params, version });
+const get = (path, params, version, fresh) => request('GET', path, { params, version, fresh });
 const alt = { altId: LOC, altType: 'location' };
 
 // Offset-paged lists. These are small for one business; the cap is a guard.
@@ -83,6 +100,7 @@ const live = (rows) => rows.filter((r) => r.liveMode !== false);
 
 module.exports = {
   GhlError,
+  write,
   clear: () => cache.clear(),
   location: async () => (await get(`/locations/${LOC}`)).location,
 
@@ -93,13 +111,17 @@ module.exports = {
   subscriptions: async () => live(await all('/payments/subscriptions', 'data')),
 
   searchContacts: (body) => request('POST', '/contacts/search', { body: { locationId: LOC, ...body } }),
-  contact: async (id) => (await get(`/contacts/${id}`)).contact,
+  contact: async (id, fresh) => (await get(`/contacts/${id}`, {}, undefined, fresh)).contact,
+  users: async () => (await get('/users/', { locationId: LOC })).users || [],
   contactAppointments: async (id) => (await get(`/contacts/${id}/appointments`)).events || [],
 
   opportunities: async () => (await get('/opportunities/search', { location_id: LOC, limit: 100 })).opportunities || [],
   pipelines: async () => (await get('/opportunities/pipelines', { locationId: LOC })).pipelines || [],
 
   calendars: async () => (await get('/calendars/', { locationId: LOC })).calendars || [],
+  freeSlots: async (id, startDate, endDate, timezone, fresh) =>
+    Object.values(await get(`/calendars/${id}/free-slots`, { startDate, endDate, timezone }, undefined, fresh))
+      .flatMap((d) => (d && d.slots) || []),
   events: async (calendarId, startTime, endTime) =>
     (await get('/calendars/events', { locationId: LOC, calendarId, startTime, endTime })).events || [],
 
