@@ -8,12 +8,13 @@ const PAGE = 40;
 
 // Tags put on bulk-imported outreach lists. Those people never contacted the
 // business, so they only count as leads once they reply.
-const LIST_TAGS = (process.env.PORTAL_LIST_TAGS || 'chatgpt-hook,leadlist2026,cold-outreach').split(',').map((t) => t.trim());
+const LIST_TAGS = (process.env.PORTAL_LIST_TAGS || 'chatgpt-hook,leadlist2026,cold-outreach').split(',').map((t) => t.trim()).filter(Boolean);
 const ONLY_LIST = { field: 'tags', operator: 'contains', value: LIST_TAGS };
 const NOT_LIST = { group: 'OR', filters: [
   { field: 'tags', operator: 'not_contains', value: LIST_TAGS },
   { field: 'tags', operator: 'contains', value: ['replied'] },
 ] };
+const notList = LIST_TAGS.length ? [NOT_LIST] : [];
 const added = (gte, lte) => ({ field: 'dateAdded', operator: 'range', value: {
   ...(gte === null ? {} : { gte: new Date(gte).toISOString() }),
   ...(lte === null ? {} : { lte: new Date(lte).toISOString() }),
@@ -152,7 +153,7 @@ const KPIS = {
     const range = (gte, lte, pageLimit = 1) => ghl.searchContacts({
       page: 1, pageLimit,
       sort: [{ field: 'dateAdded', direction: 'desc' }],
-      filters: [added(gte, lte), NOT_LIST],
+      filters: [added(gte, lte), ...notList],
     });
     const keys = recentMonths(tz);
     const starts = keys.map((k) => dayStart(`${k}-01`, tz));
@@ -165,7 +166,7 @@ const KPIS = {
     return {
       metrics: [
         { label: 'New leads this week', value: week.total, fill: share(week.total, month.total), note: `of ${month.total} in the last 30 days`, people: people(week.contacts, personName) },
-        { label: 'New leads, last 30 days', value: month.total, fill: 1, note: 'Imported outreach lists not counted', people: people(month.contacts, personName) },
+        { label: 'New leads, last 30 days', value: month.total, fill: 1, note: LIST_TAGS.length ? 'Imported outreach lists not counted' : 'Added to your account', people: people(month.contacts, personName) },
         { label: 'Missed calls, last 30 days', value: missed.length, fill: share(missed.length, inbound.length), note: `of ${plural(inbound.length, 'incoming call')}`, people: [] },
       ],
       feature: { label: 'New leads this month', value: months[3].total, months: keys.map((k, i) => ({ label: monthName(k), value: months[i].total })) },
@@ -366,7 +367,7 @@ async function list(tab, f, tz) {
     const filters = [];
     if (gte !== null || lte !== null) filters.push(added(gte, lte));
     if (f.status === 'list') filters.push(ONLY_LIST);
-    else if (f.status) filters.push(NOT_LIST);
+    else if (f.status) filters.push(...notList);
     const page = offset || 1;
     const r = await ghl.searchContacts({
       page, pageLimit: PAGE, sort: [{ field: 'dateAdded', direction: 'desc' }],

@@ -43,6 +43,8 @@ const TABS = {
   },
 };
 
+if (!THEME.outreachList) TABS.leads.statuses = TABS.leads.statuses.filter(([k]) => k !== 'list');
+
 const ACTIONS = {
   followup: { label: 'Send follow-up', icon: 'send', ask: 'Send this follow-up?', effect: 'This texts or emails a real person.', message: true },
   book: { label: 'Book call', icon: 'calendar', ask: 'Book this call?', effect: 'This adds the call to your calendar and sends them a confirmation.' },
@@ -151,15 +153,14 @@ $('login').addEventListener('submit', async (e) => {
 });
 
 $('logout').addEventListener('click', async () => {
-  // Same password as Studio, so signing out here signs out there too.
-  sessionStorage.removeItem(STUDIO_KEY);
+  // Same password as the admin area, so signing out here signs out there too.
+  if (THEME.adminKey) sessionStorage.removeItem(THEME.adminKey);
   try { await api('logout', {}, {}); showLogin(); } catch (e) { if (e.message !== 'signed out') alert(e.message); }
 });
 
-// Coming from Studio in the same tab, use the sign-in already made there.
-const STUDIO_KEY = 'cg_studio_key';
+// Coming from the admin area in the same tab, use the sign-in already made there.
 async function begin() {
-  const key = sessionStorage.getItem(STUDIO_KEY);
+  const key = THEME.adminKey && sessionStorage.getItem(THEME.adminKey);
   if (key) await api('login', {}, { password: key }).catch(() => {});
   start();
 }

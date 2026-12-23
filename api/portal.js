@@ -4,7 +4,7 @@ const crypto = require('crypto');
 const ghl = require('./_lib/ghl');
 const data = require('./_lib/portal-data');
 
-const PASSWORD = process.env.STUDIO_PASSWORD; // one password for Studio and the portal
+const PASSWORD = process.env.PORTAL_PASSWORD || process.env.STUDIO_PASSWORD; // Studio's password unless the portal has its own
 const SECRET = process.env.PORTAL_SESSION_SECRET;
 const COOKIE = 'cg_portal';
 const SESSION_HOURS = 24;

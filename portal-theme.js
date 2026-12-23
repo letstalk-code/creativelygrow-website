@@ -5,6 +5,12 @@ window.PORTAL_THEME = {
   logo: 'assets/logo.webp',
   favicon: 'favicon.ico?v=5',
 
+  // Where the site's own admin area keeps its sign-in for this browser tab, so
+  // opening the portal from there skips a second password. null if there is none.
+  adminKey: 'cg_studio_key',
+  // Show the filter for bulk-imported outreach lists (see PORTAL_LIST_TAGS).
+  outreachList: true,
+
   fonts: {
     href: 'https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Inter:wght@400;500;600&display=swap',
     display: "'Oswald', sans-serif",
