@@ -2,8 +2,13 @@
   "read": [
     {
       "name": "get_today",
-      "description": "Get today's missed calls and new leads, with names and times. Use for 'what did I miss', 'any new leads' or 'who called today'. Takes up to ten seconds.",
-      "wait": 45, "speak": "force"
+      "description": "Get today's missed calls and new leads, with names and times. Use for 'what did I miss', 'any new leads' or 'who called today'.",
+      "wait": 30
+    },
+    {
+      "name": "get_followups",
+      "description": "Find people worth reaching out to: those who wrote last and may need a reply, missed callers and new leads from the past week, and overdue invoices. Use for 'who should I reach out to', 'anyone to follow up with', 'who is waiting on me', or missed calls and leads from earlier this week.",
+      "wait": 30
     },
     {
       "name": "get_money",

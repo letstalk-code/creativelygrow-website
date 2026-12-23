@@ -11,7 +11,7 @@
   if (!VOICE) { $('voiceBtn').hidden = true; return; }
 
   const QUIET_LIMIT = 60000;
-  const HINTS = ['What did I miss today?', 'Who still owes me money?', 'When am I free on Friday?', 'What is the latest with my newest lead?'];
+  const HINTS = ['What did I miss today?', 'Who should I reach out to?', 'Who still owes me money?', 'When am I free on Friday?'];
   const LABEL = { idle: 'Ready', connecting: 'Connecting', listening: 'Listening', thinking: 'Thinking', speaking: 'Speaking' };
 
   const v = { session: null, run: 0, mode: 'idle', muted: false, typing: false, textOnly: false, lastSound: 0, busy: 0, card: null, said: { user: null, agent: null } };
@@ -236,6 +236,7 @@
   const OFF = { error: 'Drafting, sending and booking by voice are not turned on yet. They can use the buttons on screen.' };
   const TOOLS = {
     get_today: tool('Checking today', async () => { const r = await ask('today'); show('leads', 'new'); return r; }),
+    get_followups: tool('Checking who to reach out to', async () => { const r = await ask('followups'); show('leads', 'new'); return r; }),
     get_money: tool('Checking estimates and invoices', async ({ show: which }) => {
       const r = await ask('money');
       if (which === 'estimates') show('estimates', 'sent'); else show('invoices', 'unpaid');

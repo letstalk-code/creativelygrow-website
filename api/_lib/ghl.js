@@ -5,6 +5,7 @@ const BASE = 'https://services.leadconnectorhq.com';
 const PIT = process.env.PORTAL_GHL_PIT || process.env.GHL_PIT || process.env.GHL_API_KEY;
 const LOC = process.env.PORTAL_GHL_LOCATION_ID || process.env.GHL_LOCATION_ID;
 const TTL = 60 * 1000;
+const CALL = 1; // GHL's number for a phone call in messageTypes
 const cache = new Map();
 const WRITES = [
   /^\/conversations\/messages$/, /^\/calendars\/events\/appointments$/,
@@ -138,16 +139,34 @@ module.exports = {
   messages: async (id, limit) =>
     (await get(`/conversations/${id}/messages`, { limit }, '2021-04-15')).messages?.messages || [],
 
+  // Calls since a date, read from the conversations that hold them. GHL has a
+  // call export, but under load it refuses or, worse, answers with an empty
+  // list, so it cannot be trusted to say "no missed calls".
   calls: async (since) => {
-    const out = [];
-    let cursor;
-    for (let i = 0; i < 10; i++) {
-      const page = await get('/conversations/messages/export',
-        { locationId: LOC, channel: 'Call', limit: 100, startDate: since, cursor }, '2021-04-15');
-      out.push(...(page.messages || []));
-      cursor = page.nextCursor;
-      if (!cursor || (page.messages || []).length < 100) break;
+    const from = Date.parse(since);
+    const threads = [];
+    let before;
+    for (let i = 0; i < 6; i++) {
+      const page = (await get('/conversations/search', { locationId: LOC, limit: 100, sortBy: 'last_message_date', sort: 'desc', startAfterDate: before })).conversations || [];
+      const recent = page.filter((c) => c.lastMessageDate >= from);
+      threads.push(...recent.filter((c) => (c.messageTypes || []).includes(CALL) || c.lastMessageType === 'TYPE_CALL'));
+      if (page.length < 100 || recent.length < page.length) break;
+      before = page[page.length - 1].lastMessageDate;
     }
-    return out;
+    const read = async (id) => {
+      const out = [];
+      let last;
+      for (let i = 0; i < 5; i++) {
+        const { messages: m } = await get(`/conversations/${id}/messages`, { limit: 100, lastMessageId: last }, '2021-04-15');
+        const rows = (m && m.messages) || [];
+        out.push(...rows);
+        if (!m || !m.nextPage || !rows.length || Date.parse(rows[rows.length - 1].dateAdded) < from) break;
+        last = m.lastMessageId;
+      }
+      return out.filter((x) => x.messageType === 'TYPE_CALL' && Date.parse(x.dateAdded) >= from);
+    };
+    const found = [];
+    for (let i = 0; i < threads.length; i += 6) found.push(...(await Promise.all(threads.slice(i, i + 6).map((c) => read(c.id)))).flat());
+    return found;
   },
 };

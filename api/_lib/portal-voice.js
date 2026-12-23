@@ -40,16 +40,47 @@ async function session() {
 const ASK = {
   async today(q, tz) {
     const since = h.dayStart(h.dayKey(Date.now(), tz), tz);
-    const [calls, leads] = await Promise.all([ghl.calls(new Date(since).toISOString()), h.leadsSince(since)]);
-    const missed = calls.filter((c) => h.isMissed(c) && Date.parse(c.dateAdded) >= since);
+    // One of these failing must not take the other down with it.
+    const [calls, leads] = await Promise.all([ghl.calls(new Date(since).toISOString()), h.leadsSince(since)].map((p) => p.catch(() => null)));
+    if (!calls && !leads) throw new VoiceError('GoHighLevel is not answering right now.');
+    const missed = (calls || []).filter((c) => h.isMissed(c) && Date.parse(c.dateAdded) >= since);
     const names = new Map(await Promise.all([...new Set(missed.map((c) => c.contactId).filter(Boolean))].slice(0, TOP)
       .map(async (id) => [id, await ghl.contact(id).then(h.personName, () => 'Unknown caller')])));
     return {
       date: day(Date.now(), tz),
-      missed_calls: missed.length,
+      missed_calls: calls ? missed.length : 'could not check, GoHighLevel did not answer',
       callers: missed.slice(0, TOP).map((c) => ({ contact_id: c.contactId, name: names.get(c.contactId) || 'Unknown caller', time: clock(c.dateAdded, tz) })),
-      new_leads: leads.length,
-      leads: leads.slice(0, TOP).map((c) => ({ contact_id: c.id, name: h.personName(c), source: c.source || 'unknown', time: clock(c.dateAdded, tz) })),
+      new_leads: leads ? leads.length : 'could not check, GoHighLevel did not answer',
+      leads: (leads || []).slice(0, TOP).map((c) => ({ contact_id: c.id, name: h.personName(c), source: c.source || 'unknown', time: clock(c.dateAdded, tz) })),
+    };
+  },
+
+  // "Who should I reach out to?" Four short lists, most urgent kinds first.
+  async followups(q, tz) {
+    const now = Date.now();
+    const week = now - 7 * DAY;
+    const [calls, waiting, leads, invoices] = await Promise.all([
+      ghl.calls(new Date(week).toISOString()),
+      ghl.conversations({ limit: 50, lastMessageDirection: 'inbound', sortBy: 'last_message_date', sort: 'desc' }),
+      h.leadsSince(week), ghl.invoices(),
+    ].map((p) => p.catch(() => null)));
+    if (!calls && !waiting && !leads && !invoices) throw new VoiceError('GoHighLevel is not answering right now.');
+    const none = 'could not check';
+    const wrote = waiting && waiting.conversations.filter((c) => c.lastMessageDate >= now - 30 * DAY && c.lastMessageType !== 'TYPE_CALL');
+    // The same person calling three times is one person to call back.
+    const missed = calls && [...new Map(calls.filter(h.isMissed).sort((a, b) => new Date(a.dateAdded) - new Date(b.dateAdded)).map((c) => [c.contactId, c])).values()].reverse();
+    const names = new Map(await Promise.all((missed || []).slice(0, 5).map(async (c) => [c.contactId, await ghl.contact(c.contactId).then(h.personName, () => 'Unknown caller')])));
+    const late = invoices && invoices.filter((i) => h.invoiceStatus(i) === 'overdue');
+    return {
+      wrote_last_and_may_need_a_reply_30_days: wrote ? wrote.length : none,
+      wrote_last: (wrote || []).slice(0, 5).map((c) => ({ contact_id: c.contactId, name: c.fullName || c.contactName || 'No name', how: h.channel(c.lastMessageType), when: day(c.lastMessageDate, tz), said: h.plainText(c.lastMessageBody).slice(0, 140) })),
+      missed_callers_7_days: missed ? missed.length : none,
+      callers: (missed || []).slice(0, 5).map((c) => ({ contact_id: c.contactId, name: names.get(c.contactId), when: `${day(c.dateAdded, tz)}, ${clock(c.dateAdded, tz)}` })),
+      new_leads_7_days: leads ? leads.length : none,
+      leads: (leads || []).slice(0, 5).map((c) => ({ contact_id: c.id, name: h.personName(c), added: day(c.dateAdded, tz) })),
+      overdue_invoices: late ? late.length : none,
+      overdue: (late || []).slice(0, 5).map((i) => ({ contact_id: i.contactDetails?.id, name: i.contactDetails?.name, amount_due: money(i.amountDue), due: day(i.dueDate, tz) })),
+      note: 'This cannot tell who was already called or answered outside the CRM.',
     };
   },
 

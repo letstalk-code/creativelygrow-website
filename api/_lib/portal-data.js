@@ -137,7 +137,7 @@ async function leadsSince(gte) {
   return [first, ...rest].flatMap((r) => r.contacts);
 }
 
-// GoHighLevel's call history is slow, 2 to 11 seconds. On the quick pass the
+// Calls take several look-ups to gather. On the quick pass the
 // cards go out without it (null) and the page asks again for the full set.
 async function callsSince(tz, quick) {
   const calls = ghl.calls(new Date(dayStart(`${recentMonths(tz)[0]}-01`, tz)).toISOString());
