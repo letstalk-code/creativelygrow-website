@@ -480,7 +480,7 @@ const DETAIL = {
     };
   },
 
-  async leads(id) {
+  async leads(id, tz) {
     const contact = await contactCard(id);
     if (!contact) return null;
     const [opps, pipelines, tx, events] = await Promise.all([
@@ -497,7 +497,7 @@ const DETAIL = {
         stage: stage(o)?.stages.find((s) => s.id === o.pipelineStageId)?.name || '',
       })),
       payments: mine.map(paymentLine),
-      appointments: events.map((e) => ({ title: e.title, date: e.startTime })),
+      appointments: events.map((e) => ({ title: e.title, date: localTime(e.startTime, tz) })),
       totals: [['Paid to date', sum(mine.filter(paid), net)]],
     };
   },
@@ -517,9 +517,20 @@ const DETAIL = {
   },
 };
 
+// Some GHL endpoints give appointment times without a zone ("2027-01-05 10:00:00"),
+// meaning the business's own clock.
+function localTime(v, tz) {
+  const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(?::\d{2})?$/.exec(v || '');
+  return m ? dayStart(m[1], tz) + (Number(m[2]) * 60 + Number(m[3])) * 6e4 : Date.parse(v);
+}
+
 module.exports = {
+  helpers: {
+    zone, dayKey, dayStart, localTime, personName, plainText, channel, isMissed, leadsSince,
+    invoiceStatus, invoiceNo, estimateStatus, estimateNo, eventStatus,
+  },
   TABS: Object.keys(KPIS),
   zone, list,
   kpis: (tab, tz, quick) => KPIS[tab](tz, quick),
-  detail: (tab, id) => DETAIL[tab](id),
+  detail: async (tab, id) => DETAIL[tab](id, await zone()),
 };

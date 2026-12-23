@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const ghl = require('./_lib/ghl');
 const data = require('./_lib/portal-data');
 const actions = require('./_lib/portal-actions');
+const voice = require('./_lib/portal-voice');
 
 const PASSWORD = process.env.PORTAL_PASSWORD || process.env.STUDIO_PASSWORD; // Studio's password unless the portal has its own
 const SECRET = process.env.PORTAL_SESSION_SECRET;
@@ -67,12 +68,13 @@ const handler = async (req, res) => {
       if (handler.signOut) handler.signOut(res);
       return res.status(200).json({ ok: true });
     }
-    if (action === 'do' && req.method === 'POST') {
-      // Only this site's own page may ask for a change.
+    if (['do', 'voice-start'].includes(action) && req.method === 'POST') {
+      // Only this site's own page may ask for a change or start a paid session.
       const from = req.headers.origin && new URL(req.headers.origin).host;
       if (from !== req.headers.host || !/^application\/json/.test(req.headers['content-type'] || '')) {
         return res.status(403).json({ error: 'That request did not come from this page.' });
       }
+      if (action === 'voice-start') return res.status(200).json(await voice.session());
       const b = req.body || {};
       return res.status(200).json(await actions.run(text(b.name, 20), b.input, b.key));
     }
@@ -83,7 +85,14 @@ const handler = async (req, res) => {
 
     if (action === 'me') {
       const loc = await ghl.location();
-      return res.status(200).json({ account: loc.name, timezone: loc.timezone });
+      return res.status(200).json({ account: loc.name, timezone: loc.timezone, voice: voice.ready() });
+    }
+
+    if (action === 'voice') {
+      return res.status(200).json(await voice.ask(text(q.tool, 20), {
+        name: text(q.name, 80), contact_id: text(q.contact_id, 64), date: date(q.date),
+        calendar: text(q.calendar, 80), calendarId: text(q.calendarId, 64),
+      }));
     }
 
     const tab = text(q.tab, 20);
@@ -108,6 +117,7 @@ const handler = async (req, res) => {
 
     return res.status(400).json({ error: 'Unknown request.' });
   } catch (e) {
+    if (e instanceof voice.VoiceError) return res.status(voice.ready() ? 502 : 503).json({ error: e.message });
     if (e instanceof actions.ActionError) return res.status(400).json({ error: e.message });
     if (e instanceof ghl.GhlError) return res.status(502).json({ error: e.message });
     console.error('portal', e);

@@ -56,6 +56,8 @@ const ICONS = {
   send: 'M4 12 20 4l-6 16-3-7-7-1Z', calendar: 'M5 6h14v14H5zM5 10h14M9 3v5M15 3v5',
   doc: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5', refresh: 'M19 8a8 8 0 1 0 1 6M20 4v5h-5',
   out: 'M14 5H6v14h8M11 12h9M17 9l3 3-3 3', back: 'M14 6l-6 6 6 6', close: 'M6 6l12 12M18 6 6 18',
+  mute: 'M9.5 9.5v2a2.5 2.5 0 0 0 4 2M14.5 11V6.500a2.500 2.500 0 0 0-4.800-1M6.500 11.500a5.500 5.500 0 0 0 9 4.200M17.500 11.500c0 .8-.2 1.500-.5 2.200M12 17v3M4 4l16 16',
+  keys: 'M4 7h16v10H4zM7.500 10.500h.01M11 10.500h.01M14.500 10.500h.01M8 14h8', min: 'M6 12h12',
   mic: 'M12 4a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 12 4ZM6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3',
 };
 
@@ -136,6 +138,7 @@ const problem = (e, retry) => el('div', { class: 'empty', role: 'alert' },
 
 // ---------- sign in ----------
 function showLogin() {
+  if (window.stopVoice) window.stopVoice();
   if (THEME.signInAt) { location.href = THEME.signInAt; return; }
   $('app').hidden = true;
   $('login').hidden = false;
@@ -171,6 +174,7 @@ async function start() {
   try {
     const me = await api('me');
     state.zone = me.timezone || state.zone;
+    state.voice = Boolean(me.voice);
   } catch (e) {
     if (e.message === 'signed out') return;
   }
@@ -651,6 +655,5 @@ if (THEME.home) $('home').replaceChildren(icon('back'), THEME.home.label); else 
 if (THEME.home) $('home').href = THEME.home.href;
 $('refresh').append(icon('refresh'));
 $('logout').append(icon('out'));
-$('voiceSlot').append(icon('mic'));
 
 begin();

@@ -49,3 +49,6 @@ graphics/
 
 # Local tool config, not needed server-side
 .claude/
+
+# Voice agent prompt and sync script; the page uses voice.js
+voice/

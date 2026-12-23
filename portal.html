@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal</title>
     <meta name="robots" content="noindex, nofollow">
-    <script src="portal-theme.js?v=6"></script>
-    <link rel="stylesheet" href="portal.css?v=6">
+    <script src="portal-theme.js?v=7"></script>
+    <link rel="stylesheet" href="portal.css?v=7">
 </head>
 <body>
 
@@ -25,8 +25,7 @@
         <nav class="nav" id="nav" aria-label="Sections"></nav>
         <div class="tools">
             <a class="home" id="home"></a>
-            <!-- Phase 2: the ElevenLabs voice button mounts here. -->
-            <div id="voiceSlot" class="voice-slot" title="Reserved for the voice assistant"></div>
+            <button class="icon voice-btn" id="voiceBtn" type="button" aria-label="Voice assistant" aria-expanded="false" aria-controls="voice" title="Voice assistant"></button>
             <button class="icon" id="refresh" type="button" aria-label="Get the latest from GoHighLevel" title="Get the latest"></button>
             <button class="icon" id="logout" type="button" aria-label="Sign out" title="Sign out"></button>
         </div>
@@ -59,8 +58,11 @@
     </main>
 </div>
 
+<aside class="voice" id="voice" aria-label="Voice assistant" hidden></aside>
+
 <dialog class="modal" id="modal"></dialog>
 
-<script src="portal.js?v=6"></script>
+<script src="portal.js?v=7"></script>
+<script src="voice.js?v=7"></script>
 </body>
 </html>

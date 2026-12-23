@@ -1,0 +1,115 @@
+{
+  "read": [
+    {
+      "name": "get_today",
+      "description": "Get today's missed calls and new leads, with names and times. Use for 'what did I miss', 'any new leads' or 'who called today'. Takes up to ten seconds.",
+      "wait": 45, "speak": "force"
+    },
+    {
+      "name": "get_money",
+      "description": "List open estimates and unpaid invoices with totals, names, amounts and due dates. Use for who owes money, what is overdue, or which quotes are still waiting.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "show": { "type": "string", "enum": ["invoices", "estimates"], "description": "Which of the two to bring up on screen. Use estimates when they asked about quotes or estimates, otherwise invoices." }
+        },
+        "required": ["show"]
+      }
+    },
+    {
+      "name": "get_openings",
+      "description": "Check open times on a calendar. Without a date it returns a sample from the next three days with openings. With a date it returns every opening that day.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "date": { "type": "string", "description": "The day to check, as YYYY-MM-DD, worked out from today's date. Leave out if they did not name a day." },
+          "calendar": { "type": "string", "description": "Part of a calendar's name, only if they asked for a specific one. Leave out for the usual calendar, {{calendar}}." }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "get_person",
+      "description": "Look up one contact: their last five messages, pipeline stage, what they owe and their next appointment. Give a name, phone number or email, or a contact_id from another tool.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "The name, phone number or email as they said it." },
+          "contact_id": { "type": "string", "description": "The contact_id another tool returned. Use this instead of the name when you have it." }
+        },
+        "required": []
+      }
+    }
+  ],
+  "actions": [
+    {
+      "name": "draft_message",
+      "description": "Put a draft text or email on the screen for approval. This does not send anything.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "contact_id": { "type": "string", "description": "The contact_id from a lookup tool." },
+          "channel": { "type": "string", "enum": ["sms", "email"], "description": "sms unless they asked for email or the person has no phone." },
+          "subject": { "type": "string", "description": "Email subject. Leave out for a text." },
+          "message": { "type": "string", "description": "The full message, exactly as it would be sent." }
+        },
+        "required": ["contact_id", "channel", "message"]
+      }
+    },
+    {
+      "name": "draft_bill",
+      "description": "Put a draft invoice or estimate on the screen for approval. Once approved it is saved as a draft. It is never sent to the customer.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string", "enum": ["invoice", "estimate"], "description": "Which one to create." },
+          "contact_id": { "type": "string", "description": "The contact_id from a lookup tool." },
+          "title": { "type": "string", "description": "A short title, up to 40 characters." },
+          "items": {
+            "type": "array",
+            "description": "What is being charged for. Never invent a price; ask.",
+            "items": {
+              "type": "object",
+              "description": "One line.",
+              "properties": {
+                "name": { "type": "string", "description": "What the line is for." },
+                "quantity": { "type": "integer", "description": "How many. 1 if not said." },
+                "price": { "type": "number", "description": "Price for one, in dollars." }
+              },
+              "required": ["name", "quantity", "price"]
+            }
+          },
+          "date": { "type": "string", "description": "Due date for an invoice or expiry date for an estimate, as YYYY-MM-DD. Leave out for the usual: 7 days for an invoice, 30 for an estimate." }
+        },
+        "required": ["kind", "contact_id", "title", "items"]
+      }
+    },
+    {
+      "name": "draft_booking",
+      "description": "Put a draft appointment on the screen for approval. This does not book anything. Call get_openings first and use one of its exact start_time values.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "contact_id": { "type": "string", "description": "The contact_id from a lookup tool." },
+          "start_time": { "type": "string", "description": "An exact start_time returned by get_openings." },
+          "calendar": { "type": "string", "description": "The same calendar name used in get_openings, if one was given." }
+        },
+        "required": ["contact_id", "start_time"]
+      }
+    },
+    {
+      "name": "confirm_card",
+      "description": "Carry out the card on the screen. Only call this after you read the exact details aloud and they then gave a clear yes. The CRM checks this itself and refuses otherwise.",
+      "wait": 45,
+      "parameters": {
+        "type": "object",
+        "properties": { "card_id": { "type": "string", "description": "The card_id the draft tool returned." } },
+        "required": ["card_id"]
+      }
+    },
+    {
+      "name": "cancel_card",
+      "description": "Take the draft card off the screen without doing anything, when they say no or change their mind."
+    }
+  ]
+}

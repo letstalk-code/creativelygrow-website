@@ -17,6 +17,10 @@ window.PORTAL_THEME = {
   // Percent offered as an optional line on invoices and estimates. 0 hides it.
   processingFee: 4,
 
+  // Voice assistant. calendarId is the one it checks unless told otherwise.
+  // actions stays false until drafting, sending and booking by voice is approved.
+  voice: { calendarId: 'wqEdRVZtgyao29r0gL99', actions: false },
+
   fonts: {
     href: 'https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Inter:wght@400;500;600&display=swap',
     display: "'Oswald', sans-serif",
