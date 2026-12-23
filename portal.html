@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal</title>
+    <meta name="robots" content="noindex, nofollow">
+    <script src="portal-theme.js?v=1"></script>
+    <link rel="stylesheet" href="portal.css?v=1">
+</head>
+<body>
+
+<form class="login" id="login" hidden>
+    <img data-logo alt="">
+    <h1 data-name></h1>
+    <label for="password">Password</label>
+    <input type="password" id="password" autocomplete="current-password" required>
+    <button class="btn accent" type="submit">Sign in</button>
+    <p class="login-error" id="loginError" role="alert"></p>
+</form>
+
+<div class="app" id="app" hidden>
+    <header class="top">
+        <a class="brand" href="#leads"><img data-logo alt=""><span data-name></span></a>
+        <nav class="nav" id="nav" aria-label="Sections"></nav>
+        <div class="tools">
+            <!-- Phase 2: the ElevenLabs voice button mounts here. -->
+            <div id="voiceSlot" class="voice-slot" title="Reserved for the voice assistant"></div>
+            <button class="icon" id="refresh" type="button" aria-label="Get the latest from GoHighLevel" title="Get the latest"></button>
+            <button class="icon" id="logout" type="button" aria-label="Sign out" title="Sign out"></button>
+        </div>
+    </header>
+
+    <main>
+        <div class="title">
+            <h1 id="title"></h1>
+            <button class="btn ghost" id="create" type="button"></button>
+        </div>
+
+        <section class="kpis" id="kpis" aria-label="Key numbers"></section>
+
+        <form class="filters" id="filters" aria-label="Filters">
+            <label class="field search"><span class="sr">Search</span><input type="search" id="q" autocomplete="off"></label>
+            <label class="field" id="customerField"><span class="sr">Customer</span><select id="customer"></select></label>
+            <label class="field"><span>From</span><input type="date" id="from"></label>
+            <label class="field"><span>To</span><input type="date" id="to"></label>
+            <button class="clear" id="clear" type="button" hidden>Clear filters</button>
+        </form>
+
+        <section class="work" id="work">
+            <div class="notch" id="statuses" role="group" aria-label="Status"></div>
+            <div class="list-side">
+                <h2 id="listTitle"></h2>
+                <div class="list" id="list"></div>
+            </div>
+            <article class="detail" id="detail" aria-live="polite"></article>
+        </section>
+    </main>
+</div>
+
+<dialog class="modal" id="modal"></dialog>
+
+<script src="portal.js?v=1"></script>
+</body>
+</html>

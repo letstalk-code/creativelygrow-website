@@ -665,7 +665,7 @@ function escapeHtml(s) {
 // ---------- tabs ----------
 // The blog list is public data served from the blog zone; it needs no studio key.
 function showTab(name) {
-  document.querySelectorAll('.st-tab').forEach((t) => {
+  document.querySelectorAll('.st-tab[data-tab]').forEach((t) => {
     t.classList.toggle('is-on', t.dataset.tab === name);
   });
   const blog = name === 'blog';
@@ -677,7 +677,7 @@ function showTab(name) {
   if (blog) loadBlog();
 }
 
-document.querySelectorAll('.st-tab').forEach((t) => {
+document.querySelectorAll('.st-tab[data-tab]').forEach((t) => {
   t.addEventListener('click', () => showTab(t.dataset.tab));
 });
 
