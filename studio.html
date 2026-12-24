@@ -8,7 +8,7 @@
     <link rel="icon" href="favicon.ico?v=5" sizes="48x48">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="studio.css?v=12">
+    <link rel="stylesheet" href="studio.css?v=13">
     <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.1.0/dist/tus.min.js"></script>
 <style>
 /* Green scrollbar (site-wide) */
@@ -46,6 +46,7 @@
         <nav class="st-tabs" id="tabs" aria-label="Studio sections">
             <a class="st-tab" href="/portal">CRM</a>
             <button class="st-tab is-on" data-tab="galleries" type="button">Galleries</button>
+            <button class="st-tab" data-tab="invoices" type="button">Invoices</button>
             <button class="st-tab" data-tab="blog" type="button">Blog</button>
         </nav>
     </header>
@@ -92,6 +93,17 @@
             <div id="photoList" class="st-photos"></div>
         </section>
 
+        <!-- INVOICES -->
+        <section id="invoiceView" hidden>
+            <div class="st-blog-head">
+                <h2>Invoices</h2>
+                <button class="st-btn st-btn-sm" id="invNew" type="button">+ New invoice</button>
+            </div>
+            <p class="st-error" id="invError"></p>
+            <div id="invList" class="st-list"></div>
+            <p class="st-empty" id="invEmpty" hidden>No invoices yet. The first one will be CG-1003.</p>
+        </section>
+
         <!-- BLOG -->
         <section id="blogView" hidden>
             <div class="st-blog-head">
@@ -121,6 +133,41 @@
     </div>
 </div>
 
+<!-- INVOICE MODAL -->
+<div class="st-modal" id="invModal">
+    <form class="st-modal-box st-inv-box" id="invForm" novalidate>
+        <button class="st-modal-close" id="invClose" type="button" aria-label="Close">&times;</button>
+        <h3 id="invFormTitle">New invoice</h3>
+        <div class="st-two">
+            <div><label for="invClient">Client name</label><input type="text" id="invClient" maxlength="80"></div>
+            <div><label for="invCompany">Company (optional)</label><input type="text" id="invCompany" maxlength="80"></div>
+            <div><label for="invEmail">Email (optional)</label><input type="email" id="invEmail" maxlength="120"></div>
+            <div><label for="invDate">Invoice date</label><input type="date" id="invDate"></div>
+        </div>
+        <label for="invService">Type of service (optional)</label>
+        <input type="text" id="invService" maxlength="32" placeholder="Videography services">
+        <label>The work</label>
+        <div id="invLines"></div>
+        <div class="st-inv-total"><button class="st-share-btn" id="invAdd" type="button">+ Add a line</button><span>Total <strong id="invTotal">$0.00</strong></span></div>
+        <div class="st-two st-two-link">
+            <div><label for="invLink">Payment link</label><input type="url" id="invLink" placeholder="Paste a Square, Stripe or PayPal link"></div>
+            <div><label for="invProvider">Provider</label>
+                <select id="invProvider">
+                    <option value="">Automatic</option>
+                    <option value="square">Square</option>
+                    <option value="stripe">Stripe</option>
+                    <option value="paypal">PayPal</option>
+                    <option value="other">Other</option>
+                </select></div>
+        </div>
+        <p class="st-inv-hint" id="invCaption"></p>
+        <label for="invNote">Note to client (optional)</label>
+        <textarea id="invNote" rows="2" maxlength="600"></textarea>
+        <button class="st-btn" id="invSave" type="submit">Create invoice</button>
+        <p class="st-error" id="invFormError" role="alert"></p>
+    </form>
+</div>
+
 <!-- THUMBNAIL MODAL -->
 <div class="st-modal" id="thumbModal">
     <div class="st-modal-box st-thumb-box">
@@ -143,6 +190,8 @@
     </div>
 </div>
 
-<script src="studio.js?v=11"></script>
+<script src="invoice-provider.js?v=1"></script>
+<script src="studio.js?v=12"></script>
+<script src="studio-invoices.js?v=1"></script>
 </body>
 </html>

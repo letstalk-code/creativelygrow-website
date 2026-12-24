@@ -43,6 +43,10 @@
       "destination": "/api/share"
     },
     {
+      "source": "/i",
+      "destination": "/api/invoice"
+    },
+    {
       "source": "/v",
       "destination": "/api/share"
     },

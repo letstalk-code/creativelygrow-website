@@ -669,12 +669,15 @@ function showTab(name) {
     t.classList.toggle('is-on', t.dataset.tab === name);
   });
   const blog = name === 'blog';
+  const invoices = name === 'invoices';
   $('blogView').hidden = !blog;
-  $('listView').hidden = blog;
-  // Leaving the blog tab should never strand the gallery detail view open.
-  if (blog) $('detailView').hidden = true;
+  $('invoiceView').hidden = !invoices;
+  $('listView').hidden = blog || invoices;
+  // Leaving the galleries tab should never strand the gallery detail view open.
+  if (blog || invoices) $('detailView').hidden = true;
   else if (CURRENT) { $('listView').hidden = true; $('detailView').hidden = false; }
   if (blog) loadBlog();
+  if (invoices) loadInvoices();
 }
 
 document.querySelectorAll('.st-tab[data-tab]').forEach((t) => {
