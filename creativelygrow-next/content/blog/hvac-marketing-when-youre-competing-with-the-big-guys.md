@@ -86,7 +86,7 @@ The same rule applies to an epoxy demo build or a pool cage demo build: demonstr
 
 If a homeowner finds you and calls during a packed afternoon, the response is marketing. It determines whether the work you did to earn attention turns into a conversation.
 
-Decide what happens to an unanswered call. A missed-call text-back can acknowledge the customer, set a clear expectation, and collect the basics needed for the return call. It should not pretend a person has reviewed the problem when they have not. Make the wording sound like your shop, and make sure someone owns the next action.
+Decide what happens to an unanswered call. A [missed-call text-back](https://creativelygrow.com/missed-call-text-back-tampa) can acknowledge the customer, set a clear expectation, and collect the basics needed for the return call. It should not pretend a person has reviewed the problem when they have not. Make the wording sound like your shop, and make sure someone owns the next action.
 
 Do the same for web forms. The confirmation should tell the customer what you received and what happens next. The internal handoff should say who follows up, where the request is recorded, and what counts as complete. A form inbox is not a process.
 

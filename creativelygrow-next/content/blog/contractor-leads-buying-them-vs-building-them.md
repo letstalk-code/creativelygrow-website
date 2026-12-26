@@ -99,7 +99,7 @@ Owners often blame lead quality when the real issue is the handoff. A call comes
 Build a basic response system before you spend more on acquisition:
 
 - Make sure every business line has a clear voicemail.
-- Use a missed-call text-back that says when a person can expect a response.
+- Use a [missed-call text-back](https://creativelygrow.com/missed-call-text-back-tampa) that says when a person can expect a response.
 - Ask a few qualifying questions: location, project type, timing, and best contact method.
 - Give the lead one clear next step instead of an open-ended promise to “get back to you.”
 - Keep notes so the person answering knows what was already discussed.

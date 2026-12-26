@@ -99,7 +99,7 @@ Be careful with claims. Do not write “best,” “most trusted,” or “faste
 
 Search can create the call. It cannot make the office answer it well.
 
-When a local homeowner finds the right page, clicks the number, and reaches voicemail during a time-sensitive problem, your marketing system has a gap. A missed-call text-back can acknowledge the call and give the person a next step while the team gets back to them. It is a practical way to keep a real inquiry from disappearing because nobody could answer that moment.
+When a local homeowner finds the right page, clicks the number, and reaches voicemail during a time-sensitive problem, your marketing system has a gap. A [missed-call text-back](https://creativelygrow.com/missed-call-text-back-tampa) can acknowledge the call and give the person a next step while the team gets back to them. It is a practical way to keep a real inquiry from disappearing because nobody could answer that moment.
 
 The follow-up needs to match the page that started the conversation. If someone asked about a replacement estimate, do not send them a generic message about tune-ups. If they requested repair, collect the basic information needed to route the call without making them repeat themselves. The handoff from search result to office should feel like one company, not separate tools glued together.
 

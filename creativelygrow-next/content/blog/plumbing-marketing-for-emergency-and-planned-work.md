@@ -72,7 +72,7 @@ When a caller is worried about active damage or lost service, vague language fee
 
 Do not confuse that with making promises you cannot keep. If dispatch has to confirm availability, say that. If the technician has to inspect the situation before discussing a repair path, say that too. “We will take your details and confirm the next available step” is more useful than an unsupported guarantee about arrival, price, or diagnosis.
 
-A missed-call text-back is one practical bridge when the crew is in the field. It can acknowledge that the caller reached out, ask for the address and basic problem if appropriate, and tell them what happens next. It does not replace a conversation. It makes sure the customer is not left wondering whether the company received the call.
+A [missed-call text-back](https://creativelygrow.com/missed-call-text-back-tampa) is one practical bridge when the crew is in the field. It can acknowledge that the caller reached out, ask for the address and basic problem if appropriate, and tell them what happens next. It does not replace a conversation. It makes sure the customer is not left wondering whether the company received the call.
 
 Your intake should carry the right details forward: the contact information, address, the reported issue, timing concern, access constraints, and any facts that help the technician prepare. The office should not make the customer repeat the whole story when the technician arrives. The technician should not have to guess what was promised.
 

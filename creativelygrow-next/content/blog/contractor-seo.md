@@ -108,6 +108,6 @@ Things sold as contractor SEO that rarely pay for themselves:
 
 Most contractors are sold step 5 first, because it's the part that carries a monthly retainer. Starting at step 1 costs nothing and moves more.
 
-For how this connects to the rest of the customer path — the page, the follow-up, and the part where jobs quietly disappear — see [marketing for contractors](/blog/marketing-for-contractors).
+For how this connects to the rest of the customer path — the page, the follow-up, and the part where jobs quietly disappear — see [marketing for contractors](/blog/marketing-for-contractors). And if the calls come in while you're on a job, a [missed-call text-back](https://creativelygrow.com/missed-call-text-back-tampa) keeps the caller talking to you.
 
 *— Creatively Grow, Tampa Bay, FL*
