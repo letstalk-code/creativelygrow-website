@@ -35,7 +35,7 @@ This is first because it's the cheapest and it recovers work you've already paid
 
 A homeowner calling contractors is usually calling several. The first real response frequently wins, regardless of price. Not the best bid — the first human contact.
 
-You're on a roof. You can't answer. That's the job, not a flaw. Missed-call text-back handles it: the call comes in, you can't take it, and an automatic text goes out within seconds saying you'll be right with them. The lead stays warm long enough for you to climb down.
+You're on a roof. You can't answer. That's the job, not a flaw. Missed-call text-back handles it: the call comes in, you can't take it, and an automatic text goes out within a few minutes saying you'll be right with them. The lead stays warm long enough for you to climb down.
 
 Every other item on this list costs money or time. This one mostly stops losses.
 

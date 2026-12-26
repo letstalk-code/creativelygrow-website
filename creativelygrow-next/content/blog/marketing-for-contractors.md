@@ -65,7 +65,7 @@ This is the big one, and it's the cheapest to fix.
 
 Contractors are on ladders, under houses, and in trucks. Calls get missed — that's not a character flaw, it's the job. But a homeowner who calls three contractors and reaches none of them books whichever one calls back first. Frequently that's it. That's the whole decision.
 
-[Missed-call text-back](https://creativelygrow.com/missed-call-text-back-tampa) closes this: the call comes in, you can't take it, and an automatic text goes out within seconds saying you'll be right with them. The job stays warm long enough for you to get off the roof. It's the single change we've seen produce the most recovered work relative to what it costs, because it doesn't attract anything new — it stops you from losing what you already attracted.
+[Missed-call text-back](https://creativelygrow.com/missed-call-text-back-tampa) closes this: the call comes in, you can't take it, and an automatic text goes out within a few minutes saying you'll be right with them. The job stays warm long enough for you to get off the roof. It's the single change we've seen produce the most recovered work relative to what it costs, because it doesn't attract anything new — it stops you from losing what you already attracted.
 
 The same applies to forms. A form submission sitting unanswered until tomorrow morning is, in practice, a lead you paid for and gave away.
 
